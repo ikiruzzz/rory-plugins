@@ -1,0 +1,207 @@
+{
+  "pluginId": "rory-external-starter",
+  "summary": "Discovery-oriented capability map for the runnable Rory external starter plugin.",
+  "capabilities": [
+    {
+      "capabilityId": "rory-external-starter.browser",
+      "title": "Browser demo",
+      "summary": "Echo text, inspect visible MCP tools, or open a URL through browser.run.",
+      "userIntents": [
+        "test a starter MCP tool",
+        "open a page with the starter plugin",
+        "inspect visible MCP tools"
+      ],
+      "requiredParams": [],
+      "optionalParams": [
+        {
+          "name": "text",
+          "type": "string",
+          "description": "Optional text to echo"
+        },
+        {
+          "name": "url",
+          "type": "string",
+          "description": "Optional URL to open"
+        },
+        {
+          "name": "headless",
+          "type": "boolean",
+          "description": "Whether browser.run should stay headless"
+        }
+      ],
+      "guardrails": [
+        "Only allow http/https URLs when using the openUrl tool."
+      ],
+      "mcpCalls": [
+        {
+          "tool": "rory-external-starter.echo",
+          "argumentsTemplate": {
+            "text": "{{text:hello}}",
+            "projectPath": "{{projectPath}}"
+          },
+          "purpose": "Echo text and inspect visible tools"
+        },
+        {
+          "tool": "rory-external-starter.openUrl",
+          "argumentsTemplate": {
+            "url": "{{url}}",
+            "headless": "{{headless:true}}"
+          },
+          "purpose": "Open a page through browser.run"
+        }
+      ],
+      "ipcCalls": []
+    },
+    {
+      "capabilityId": "rory-external-starter.filesystem",
+      "title": "Filesystem demo",
+      "summary": "Open or create local folders through starter IPC handlers.",
+      "userIntents": [
+        "open a local folder",
+        "create a local folder"
+      ],
+      "requiredParams": [
+        {
+          "name": "path",
+          "type": "string",
+          "description": "Absolute local folder path"
+        }
+      ],
+      "optionalParams": [],
+      "guardrails": [
+        "Paths should be absolute local filesystem paths."
+      ],
+      "mcpCalls": [],
+      "ipcCalls": [
+        {
+          "channel": "plugin:rory-external-starter:openFolder",
+          "argsTemplate": {
+            "path": "/absolute/folder/path"
+          }
+        },
+        {
+          "channel": "plugin:rory-external-starter:createFolder",
+          "argsTemplate": {
+            "path": "/absolute/new-folder"
+          }
+        }
+      ]
+    },
+    {
+      "capabilityId": "rory-external-starter.logging",
+      "title": "Logging and callback demo",
+      "summary": "Emit progress lines and optionally deliver callback events with retry, timeout, and signature support.",
+      "userIntents": [
+        "test callbacks",
+        "emit progress logs",
+        "simulate streaming events"
+      ],
+      "requiredParams": [],
+      "optionalParams": [
+        {
+          "name": "message",
+          "type": "string",
+          "description": "Log line text"
+        },
+        {
+          "name": "callback.url",
+          "type": "string",
+          "description": "Optional callback receiver URL"
+        }
+      ],
+      "guardrails": [
+        "callback.url must be http/https.",
+        "This tool can make outbound network calls."
+      ],
+      "mcpCalls": [
+        {
+          "tool": "rory-external-starter.emitLogs",
+          "argumentsTemplate": {
+            "message": "{{message:starter progress}}",
+            "repeat": "{{repeat:3}}",
+            "intervalMs": "{{intervalMs:100}}"
+          },
+          "purpose": "Emit local-only progress lines"
+        }
+      ],
+      "ipcCalls": []
+    },
+    {
+      "capabilityId": "rory-external-starter.automation",
+      "title": "Automation records demo",
+      "summary": "Prepare, update, complete, or read plugin-owned automation record files.",
+      "userIntents": [
+        "prepare an automation record contract",
+        "update automation progress",
+        "read automation record files"
+      ],
+      "requiredParams": [
+        {
+          "name": "action",
+          "type": "string",
+          "description": "One of prepare, progress, complete, read"
+        }
+      ],
+      "optionalParams": [
+        {
+          "name": "jobName",
+          "type": "string",
+          "description": "Logical automation record job name"
+        }
+      ],
+      "guardrails": [
+        "Requires filesystem permission and ctx.runtime.automationRecords."
+      ],
+      "mcpCalls": [
+        {
+          "tool": "rory-external-starter.automationRecordsDemo",
+          "argumentsTemplate": {
+            "action": "{{action}}",
+            "jobName": "{{jobName:starter-demo}}"
+          },
+          "purpose": "Drive the starter automation record demo"
+        }
+      ],
+      "ipcCalls": []
+    },
+    {
+      "capabilityId": "rory-external-starter.diagnostics",
+      "title": "Diagnostics",
+      "summary": "Run a read-only starter health check or capture a structured debug snapshot.",
+      "userIntents": [
+        "debug the starter plugin",
+        "run a starter health check",
+        "capture a starter snapshot"
+      ],
+      "requiredParams": [],
+      "optionalParams": [
+        {
+          "name": "requestId",
+          "type": "string",
+          "description": "Optional correlation id for logs and snapshots"
+        }
+      ],
+      "guardrails": [
+        "Diagnostics are read-only and intended for debugging."
+      ],
+      "mcpCalls": [
+        {
+          "tool": "rory-external-starter.healthCheck",
+          "argumentsTemplate": {
+            "requestId": "{{requestId}}"
+          },
+          "purpose": "Run starter health probe"
+        },
+        {
+          "tool": "rory-external-starter.debugSnapshot",
+          "argumentsTemplate": {
+            "requestId": "{{requestId}}",
+            "includeStorageKeys": true
+          },
+          "purpose": "Capture structured starter snapshot"
+        }
+      ],
+      "ipcCalls": []
+    }
+  ]
+}

@@ -1,0 +1,5950 @@
+{
+  "id": "mywork",
+  "name": "开发流",
+  "version": "1.0.0",
+  "author": "You",
+  "description": "Manage Chromium login states, file transfer records, projects, and deployment entries.",
+  "domain": [
+    "browser",
+    "session",
+    "sso",
+    "rehydration"
+  ],
+  "taskTypes": [
+    {
+      "id": "mywork.bugfix",
+      "label": "Bug 修复",
+      "description": "基于项目、分支、CLI 模版和部署模板编排缺陷修复闭环。"
+    },
+    {
+      "id": "mywork.feature-analysis",
+      "label": "功能点分析",
+      "description": "根据项目、需求文档目录和相关资源生成功能点评估与概要设计文档。"
+    }
+  ],
+  "capabilities": [
+    "mywork.listProfiles",
+    "mywork.listTemplates",
+    "mywork.createJenkinsLoginProvider",
+    "mywork.getTemplate",
+    "mywork.previewTemplate",
+    "mywork.beginLogin",
+    "mywork.captureState",
+    "mywork.rehydrate",
+    "mywork.listActiveSsoAutomations",
+    "mywork.startSsoAutomation",
+    "mywork.submitSsoCaptcha",
+    "mywork.submitSsoSms",
+    "mywork.cancelSsoAutomation",
+    "mywork.transferListProfiles",
+    "mywork.transferSaveProfile",
+    "mywork.transferDeleteProfile",
+    "mywork.transferImportLegacyProfiles",
+    "mywork.transferListLocalEntries",
+    "mywork.transferListRemoteEntries",
+    "mywork.transferDownloadFiles",
+    "mywork.transferUploadFiles",
+    "mywork.transferUploadToConfluence",
+    "mywork.hostsList",
+    "mywork.hostsSave",
+    "mywork.hostsDelete",
+    "mywork.requirementsListTemplates",
+    "mywork.requirementsSaveTemplate",
+    "mywork.requirementsDeleteTemplate",
+    "mywork.requirementsList",
+    "mywork.requirementsSave",
+    "mywork.requirementsDelete",
+    "mywork.workflowLoadDashboard",
+    "mywork.workflowListTasks",
+    "mywork.workflowSaveTask",
+    "mywork.workflowDeleteTask",
+    "mywork.workflowStartTask",
+    "mywork.workflowSyncTaskWriteback",
+    "mywork.devopsListProjects",
+    "mywork.devopsSaveProject",
+    "mywork.devopsDeleteProject",
+    "mywork.devopsMatchProject",
+    "mywork.devopsScanGitRepos",
+    "mywork.devopsRunGit",
+    "mywork.devopsListJenkinsTargets",
+    "mywork.devopsListJenkinsAccounts",
+    "mywork.devopsSaveJenkinsAccount",
+    "mywork.devopsDeleteJenkinsAccount",
+    "mywork.devopsSetDefaultJenkinsAccount",
+    "mywork.devopsSaveJenkinsTarget",
+    "mywork.devopsDeleteJenkinsTarget",
+    "mywork.devopsTriggerJenkinsBuild",
+    "mywork.devopsDescribeJenkinsJob",
+    "mywork.devopsGetJenkinsBuild",
+    "mywork.devopsGetJenkinsBuildProgress",
+    "mywork.devopsDownloadJenkinsArtifacts",
+    "mywork.devopsImportDevSettings",
+    "mywork.devopsListDeployProfiles",
+    "mywork.devopsSaveDeployProfile",
+    "mywork.devopsDeleteDeployProfile",
+    "mywork.devopsSyncDeployProfileParams",
+    "mywork.devopsTriggerDeployProfile"
+  ],
+  "aiIntegration": {
+    "enabled": true,
+    "prompts": {
+      "capabilityMap": "ai/capability-map.json"
+    }
+  },
+  "rendererServices": {
+    "setup": "ui/renderer-setup.js",
+    "consumes": [
+      {
+        "serviceId": "execution-hub.template-task-dialog",
+        "version": "^1.1.0",
+        "optional": true,
+        "reason": "在开发流计划页里直接拉起 Execution Hub 模板任务弹窗，并支持 context bundle/拖拽上下文接入。"
+      },
+      {
+        "serviceId": "execution-hub.task-queue",
+        "version": "^1.0.0",
+        "optional": true,
+        "reason": "向 Execution Hub 注册开发流任务队列 provider，并打开统一队列视图。"
+      }
+    ]
+  },
+  "permissions": [
+    {
+      "resource": "filesystem",
+      "actions": [
+        "*"
+      ],
+      "paths": [
+        "**/*"
+      ]
+    },
+    {
+      "resource": "network",
+      "actions": [
+        "*"
+      ],
+      "domains": [
+        "*"
+      ]
+    }
+  ],
+  "scripts": {
+    "entries": [
+      {
+        "id": "mywork-tools",
+        "entry": "scripts/mywork.js",
+        "runtime": "node",
+        "exports": [
+          "listProfiles",
+          "readState",
+          "saveProfile",
+          "deleteProfile",
+          "listTemplates",
+          "saveLoginProvider",
+          "deleteLoginProvider",
+          "createJenkinsLoginProvider",
+          "inspectLoginSurface",
+          "getTemplate",
+          "saveTemplate",
+          "deleteTemplate",
+          "beginLoginSession",
+          "captureLoginState",
+          "closeLoginSession",
+          "listActiveLoginSessions",
+          "rehydrateSession",
+          "verifySession",
+          "closeRehydrateRun",
+          "previewTemplate",
+          "captureTemplatePreviewState",
+          "closeTemplatePreview",
+          "listActiveSsoAutomations",
+          "startSsoAutomation",
+          "submitSsoCaptcha",
+          "submitSsoSms",
+          "cancelSsoAutomation",
+          "closeAllRuntimes"
+        ]
+      },
+      {
+        "id": "mywork-transfer-tools",
+        "entry": "scripts/transfer.js",
+        "runtime": "node",
+        "exports": [
+          "listProfiles",
+          "saveProfile",
+          "deleteProfile",
+          "importLegacyProfiles",
+          "listLocalEntries",
+          "downloadFiles",
+          "uploadFiles",
+          "uploadToConfluence"
+        ]
+      },
+      {
+        "id": "mywork-hosts-tools",
+        "entry": "scripts/hosts.js",
+        "runtime": "node",
+        "exports": [
+          "listHosts",
+          "saveHost",
+          "deleteHost"
+        ]
+      },
+      {
+        "id": "mywork-requirements-tools",
+        "entry": "scripts/requirements.js",
+        "runtime": "node",
+        "exports": [
+          "listRequirementTemplates",
+          "saveRequirementTemplate",
+          "deleteRequirementTemplate",
+          "listRequirements",
+          "saveRequirement",
+          "deleteRequirement"
+        ]
+      },
+      {
+        "id": "mywork-devops-tools",
+        "entry": "scripts/devops-hub.js",
+        "runtime": "node",
+        "exports": [
+          "listProjects",
+          "saveProject",
+          "deleteProject",
+          "matchProject",
+          "scanGitRepos",
+          "runGit",
+          "listJenkinsTargets",
+          "listJenkinsAccounts",
+          "saveJenkinsAccount",
+          "deleteJenkinsAccount",
+          "setDefaultJenkinsAccount",
+          "saveJenkinsTarget",
+          "deleteJenkinsTarget",
+          "triggerJenkinsBuild",
+          "describeJenkinsJob",
+          "getJenkinsBuild",
+          "getJenkinsBuildProgress",
+          "downloadJenkinsArtifacts",
+          "importDevSettings",
+          "listDeployProfiles",
+          "saveDeployProfile",
+          "deleteDeployProfile",
+          "syncDeployProfileParams",
+          "triggerDeployProfile"
+        ]
+      },
+      {
+        "id": "mywork-task-workflow-tools",
+        "entry": "scripts/task-workflow.js",
+        "runtime": "node",
+        "exports": [
+          "workflowLoadDashboard",
+          "workflowListTasks",
+          "workflowSaveTask",
+          "workflowDeleteTask",
+          "workflowStartTask",
+          "workflowSyncTaskWriteback"
+        ]
+      }
+    ]
+  },
+  "uiComponents": [
+    {
+      "id": "mywork",
+      "type": "page",
+      "component": "ui/SessionContextPage.js",
+      "title": "上下文窗口",
+      "icon": "Monitor",
+      "route": "/plugins/mywork",
+      "layout": {
+        "hideAppHeader": false,
+        "hideWindowDragStrip": true
+      },
+      "menu": {
+        "location": "sidebar",
+        "label": "窗口",
+        "order": 40
+      }
+    },
+    {
+      "id": "mywork-transfer",
+      "type": "page",
+      "component": "ui/TransferPage.js",
+      "title": "文件传输",
+      "icon": "Upload",
+      "route": "/plugins/mywork/transfer",
+      "layout": {
+        "hideAppHeader": false,
+        "hideWindowDragStrip": true
+      },
+      "menu": {
+        "location": "sidebar",
+        "label": "文件传输",
+        "order": 30
+      }
+    },
+    {
+      "id": "mywork-projects",
+      "type": "page",
+      "component": "ui/ProjectsPage.js",
+      "title": "项目",
+      "icon": "FolderOpened",
+      "route": "/plugins/mywork/projects",
+      "layout": {
+        "hideAppHeader": false,
+        "hideWindowDragStrip": true
+      },
+      "menu": {
+        "location": "sidebar",
+        "label": "项目",
+        "order": 20
+      }
+    },
+    {
+      "id": "mywork-tasks",
+      "type": "page",
+      "component": "ui/TasksPage.js",
+      "title": "任务",
+      "icon": "List",
+      "route": "/plugins/mywork/tasks",
+      "layout": {
+        "hideAppHeader": false,
+        "hideWindowDragStrip": true
+      }
+    },
+    {
+      "id": "mywork-plans",
+      "type": "page",
+      "component": "ui/PlansPage.js",
+      "title": "计划",
+      "icon": "Calendar",
+      "route": "/plugins/mywork/plans",
+      "layout": {
+        "hideAppHeader": false,
+        "hideWindowDragStrip": true
+      },
+      "menu": {
+        "location": "sidebar",
+        "label": "计划",
+        "order": 10
+      }
+    },
+    {
+      "id": "mywork-jenkins",
+      "type": "page",
+      "component": "ui/JenkinsPage.js",
+      "title": "部署",
+      "icon": "Wrench",
+      "route": "/plugins/mywork/jenkins",
+      "layout": {
+        "hideAppHeader": false,
+        "hideWindowDragStrip": true
+      }
+    },
+    {
+      "id": "mywork-devops-legacy",
+      "type": "page",
+      "component": "ui/JenkinsPage.js",
+      "title": "部署",
+      "icon": "Wrench",
+      "route": "/plugins/mywork/devops",
+      "layout": {
+        "hideAppHeader": false,
+        "hideWindowDragStrip": true
+      }
+    }
+  ],
+  "ipc": {
+    "handlers": [
+      {
+        "name": "listProfiles",
+        "description": "List stored session profiles with state summary.",
+        "script": "mywork-tools",
+        "handler": "listProfiles"
+      },
+      {
+        "name": "saveProfile",
+        "description": "Create or update a session profile.",
+        "script": "mywork-tools",
+        "handler": "saveProfile"
+      },
+      {
+        "name": "readState",
+        "description": "Read and preview captured storageState content for a profile.",
+        "script": "mywork-tools",
+        "handler": "readState"
+      },
+      {
+        "name": "deleteProfile",
+        "description": "Delete session profile and optionally remove stored state file.",
+        "script": "mywork-tools",
+        "handler": "deleteProfile"
+      },
+      {
+        "name": "listTemplates",
+        "description": "List Chromium context templates.",
+        "script": "mywork-tools",
+        "handler": "listTemplates"
+      },
+      {
+        "name": "saveLoginProvider",
+        "description": "Create or update one MyWork login provider config.",
+        "script": "mywork-tools",
+        "handler": "saveLoginProvider"
+      },
+      {
+        "name": "deleteLoginProvider",
+        "description": "Delete one custom MyWork login provider config.",
+        "script": "mywork-tools",
+        "handler": "deleteLoginProvider"
+      },
+      {
+        "name": "createJenkinsLoginProvider",
+        "description": "Generate a MyWork login provider and template loginAutomation from a Jenkins target.",
+        "script": "mywork-tools",
+        "handler": "createJenkinsLoginProvider"
+      },
+      {
+        "name": "inspectLoginSurface",
+        "description": "Inspect an active Chromium login page and return selector hints for a MyWork login provider.",
+        "script": "mywork-tools",
+        "handler": "inspectLoginSurface"
+      },
+      {
+        "name": "getTemplate",
+        "description": "Get one Chromium context template by templateId.",
+        "script": "mywork-tools",
+        "handler": "getTemplate"
+      },
+      {
+        "name": "saveTemplate",
+        "description": "Create or update Chromium context template.",
+        "script": "mywork-tools",
+        "handler": "saveTemplate"
+      },
+      {
+        "name": "deleteTemplate",
+        "description": "Delete Chromium context template.",
+        "script": "mywork-tools",
+        "handler": "deleteTemplate"
+      },
+      {
+        "name": "beginLoginSession",
+        "description": "Open a visible Chromium login window for manual SSO/MFA.",
+        "script": "mywork-tools",
+        "handler": "beginLoginSession"
+      },
+      {
+        "name": "captureLoginState",
+        "description": "Capture cookies/localStorage from active login window into storageState JSON.",
+        "script": "mywork-tools",
+        "handler": "captureLoginState"
+      },
+      {
+        "name": "closeLoginSession",
+        "description": "Close a running login browser window.",
+        "script": "mywork-tools",
+        "handler": "closeLoginSession"
+      },
+      {
+        "name": "listActiveLoginSessions",
+        "description": "List currently active manual login windows.",
+        "script": "mywork-tools",
+        "handler": "listActiveLoginSessions"
+      },
+      {
+        "name": "rehydrateSession",
+        "description": "Launch Chromium with saved state and optional template for verification or automation.",
+        "script": "mywork-tools",
+        "handler": "rehydrateSession"
+      },
+      {
+        "name": "verifySession",
+        "description": "Headless verification wrapper for rehydrated session.",
+        "script": "mywork-tools",
+        "handler": "verifySession"
+      },
+      {
+        "name": "closeRehydrateRun",
+        "description": "Close retained non-headless rehydrate run by runId.",
+        "script": "mywork-tools",
+        "handler": "closeRehydrateRun"
+      },
+      {
+        "name": "previewTemplate",
+        "description": "Open a visible Chromium window with context template settings for quick testing.",
+        "script": "mywork-tools",
+        "handler": "previewTemplate"
+      },
+      {
+        "name": "captureTemplatePreviewState",
+        "description": "Capture storageState from an active template preview and save into a session profile.",
+        "script": "mywork-tools",
+        "handler": "captureTemplatePreviewState"
+      },
+      {
+        "name": "closeTemplatePreview",
+        "description": "Close one or all active context preview windows.",
+        "script": "mywork-tools",
+        "handler": "closeTemplatePreview"
+      },
+      {
+        "name": "listActiveSsoAutomations",
+        "description": "List active SSO automation runs with current stage and URL.",
+        "script": "mywork-tools",
+        "handler": "listActiveSsoAutomations"
+      },
+      {
+        "name": "startSsoAutomation",
+        "description": "Start SSO automation flow and return captcha image for user input.",
+        "script": "mywork-tools",
+        "handler": "startSsoAutomation"
+      },
+      {
+        "name": "submitSsoCaptcha",
+        "description": "Submit image captcha and trigger SMS verification code.",
+        "script": "mywork-tools",
+        "handler": "submitSsoCaptcha"
+      },
+      {
+        "name": "submitSsoSms",
+        "description": "Submit SMS code and finish SSO login flow, optionally saving session state.",
+        "script": "mywork-tools",
+        "handler": "submitSsoSms"
+      },
+      {
+        "name": "cancelSsoAutomation",
+        "description": "Cancel one or all active SSO automation runs.",
+        "script": "mywork-tools",
+        "handler": "cancelSsoAutomation"
+      },
+      {
+        "name": "closeAllRuntimes",
+        "description": "Close all active login/rehydrate/preview browser runtimes.",
+        "script": "mywork-tools",
+        "handler": "closeAllRuntimes"
+      },
+      {
+        "name": "transferListProfiles",
+        "description": "List transfer profiles.",
+        "script": "mywork-transfer-tools",
+        "handler": "listProfiles"
+      },
+      {
+        "name": "transferSaveProfile",
+        "description": "Create or update transfer profile.",
+        "script": "mywork-transfer-tools",
+        "handler": "saveProfile"
+      },
+      {
+        "name": "transferDeleteProfile",
+        "description": "Delete transfer profile.",
+        "script": "mywork-transfer-tools",
+        "handler": "deleteProfile"
+      },
+      {
+        "name": "transferImportLegacyProfiles",
+        "description": "Import legacy transfer profiles from MyWork legacy store.",
+        "script": "mywork-transfer-tools",
+        "handler": "importLegacyProfiles"
+      },
+      {
+        "name": "transferListLocalEntries",
+        "description": "List local directory entries for upload file selection.",
+        "script": "mywork-transfer-tools",
+        "handler": "listLocalEntries"
+      },
+      {
+        "name": "transferListRemoteEntries",
+        "description": "List remote directory entries via SFTP for file browser.",
+        "script": "mywork-transfer-tools",
+        "handler": "listRemoteEntries"
+      },
+      {
+        "name": "transferDownloadFiles",
+        "description": "Download one or more remote files via SFTP.",
+        "script": "mywork-transfer-tools",
+        "handler": "downloadFiles"
+      },
+      {
+        "name": "transferUploadFiles",
+        "description": "Upload one or more local files via SFTP.",
+        "script": "mywork-transfer-tools",
+        "handler": "uploadFiles"
+      },
+      {
+        "name": "transferUploadToConfluence",
+        "description": "Upload local files to Confluence attachment API using sessionContext state.",
+        "script": "mywork-transfer-tools",
+        "handler": "uploadToConfluence"
+      },
+      {
+        "name": "hostsList",
+        "description": "List host templates for SFTP and machine operations.",
+        "script": "mywork-hosts-tools",
+        "handler": "listHosts"
+      },
+      {
+        "name": "hostsSave",
+        "description": "Create or update host template.",
+        "script": "mywork-hosts-tools",
+        "handler": "saveHost"
+      },
+      {
+        "name": "hostsDelete",
+        "description": "Delete host template.",
+        "script": "mywork-hosts-tools",
+        "handler": "deleteHost"
+      },
+      {
+        "name": "requirementsListTemplates",
+        "description": "List requirement resource templates.",
+        "script": "mywork-requirements-tools",
+        "handler": "listRequirementTemplates"
+      },
+      {
+        "name": "requirementsSaveTemplate",
+        "description": "Create or update one requirement resource template.",
+        "script": "mywork-requirements-tools",
+        "handler": "saveRequirementTemplate"
+      },
+      {
+        "name": "requirementsDeleteTemplate",
+        "description": "Delete one requirement resource template.",
+        "script": "mywork-requirements-tools",
+        "handler": "deleteRequirementTemplate"
+      },
+      {
+        "name": "requirementsList",
+        "description": "List requirement resource instances.",
+        "script": "mywork-requirements-tools",
+        "handler": "listRequirements"
+      },
+      {
+        "name": "requirementsSave",
+        "description": "Create or update one requirement resource instance.",
+        "script": "mywork-requirements-tools",
+        "handler": "saveRequirement"
+      },
+      {
+        "name": "requirementsDelete",
+        "description": "Delete one requirement resource instance.",
+        "script": "mywork-requirements-tools",
+        "handler": "deleteRequirement"
+      },
+      {
+        "name": "requirementsRefreshEstimate",
+        "description": "Refresh estimate artifacts for one requirement resource instance.",
+        "script": "mywork-requirements-tools",
+        "handler": "refreshRequirementEstimate"
+      },
+      {
+        "name": "workflowLoadDashboard",
+        "description": "Load mywork workflow tasks with project, deploy profile, and Execution Hub template catalogs.",
+        "script": "mywork-task-workflow-tools",
+        "handler": "workflowLoadDashboard"
+      },
+      {
+        "name": "workflowListTasks",
+        "description": "List mywork workflow task records.",
+        "script": "mywork-task-workflow-tools",
+        "handler": "workflowListTasks"
+      },
+      {
+        "name": "workflowSaveTask",
+        "description": "Create or update one mywork workflow task definition.",
+        "script": "mywork-task-workflow-tools",
+        "handler": "workflowSaveTask"
+      },
+      {
+        "name": "workflowDeleteTask",
+        "description": "Delete one mywork workflow task definition.",
+        "script": "mywork-task-workflow-tools",
+        "handler": "workflowDeleteTask"
+      },
+      {
+        "name": "workflowStartTask",
+        "description": "Prepare the workflow context and start the linked Execution Hub task.",
+        "script": "mywork-task-workflow-tools",
+        "handler": "workflowStartTask"
+      },
+      {
+        "name": "workflowSyncTaskWriteback",
+        "description": "Sync linked Execution Hub task status back into mywork workflow records and continue post-processing stages.",
+        "script": "mywork-task-workflow-tools",
+        "handler": "workflowSyncTaskWriteback"
+      },
+      {
+        "name": "devopsListProjects",
+        "description": "List DevOps project context entries.",
+        "script": "mywork-devops-tools",
+        "handler": "listProjects"
+      },
+      {
+        "name": "devopsSaveProject",
+        "description": "Create or update one DevOps project context entry.",
+        "script": "mywork-devops-tools",
+        "handler": "saveProject"
+      },
+      {
+        "name": "devopsDeleteProject",
+        "description": "Delete one DevOps project context entry.",
+        "script": "mywork-devops-tools",
+        "handler": "deleteProject"
+      },
+      {
+        "name": "devopsMatchProject",
+        "description": "Match best project entries from natural-language context.",
+        "script": "mywork-devops-tools",
+        "handler": "matchProject"
+      },
+      {
+        "name": "devopsListDeployProfiles",
+        "description": "List saved Jenkins deploy profiles.",
+        "script": "mywork-devops-tools",
+        "handler": "listDeployProfiles"
+      },
+      {
+        "name": "devopsScanGitRepos",
+        "description": "Scan workspace directory for local git repositories.",
+        "script": "mywork-devops-tools",
+        "handler": "scanGitRepos"
+      },
+      {
+        "name": "devopsRunGit",
+        "description": "Run git action with one project context entry.",
+        "script": "mywork-devops-tools",
+        "handler": "runGit"
+      },
+      {
+        "name": "devopsListJenkinsTargets",
+        "description": "List Jenkins deployment targets.",
+        "script": "mywork-devops-tools",
+        "handler": "listJenkinsTargets"
+      },
+      {
+        "name": "devopsListJenkinsAccounts",
+        "description": "List Jenkins accounts and current default account.",
+        "script": "mywork-devops-tools",
+        "handler": "listJenkinsAccounts"
+      },
+      {
+        "name": "devopsSaveJenkinsAccount",
+        "description": "Create or update one Jenkins account.",
+        "script": "mywork-devops-tools",
+        "handler": "saveJenkinsAccount"
+      },
+      {
+        "name": "devopsDeleteJenkinsAccount",
+        "description": "Delete one Jenkins account.",
+        "script": "mywork-devops-tools",
+        "handler": "deleteJenkinsAccount"
+      },
+      {
+        "name": "devopsSetDefaultJenkinsAccount",
+        "description": "Set default Jenkins account.",
+        "script": "mywork-devops-tools",
+        "handler": "setDefaultJenkinsAccount"
+      },
+      {
+        "name": "devopsSaveJenkinsTarget",
+        "description": "Create or update one Jenkins deployment target.",
+        "script": "mywork-devops-tools",
+        "handler": "saveJenkinsTarget"
+      },
+      {
+        "name": "devopsDeleteJenkinsTarget",
+        "description": "Delete one Jenkins deployment target.",
+        "script": "mywork-devops-tools",
+        "handler": "deleteJenkinsTarget"
+      },
+      {
+        "name": "devopsTriggerDeployProfile",
+        "description": "Trigger one saved Jenkins deploy profile.",
+        "script": "mywork-devops-tools",
+        "handler": "triggerDeployProfile"
+      },
+      {
+        "name": "devopsTriggerJenkinsBuild",
+        "description": "Trigger Jenkins job build/buildWithParameters.",
+        "script": "mywork-devops-tools",
+        "handler": "triggerJenkinsBuild"
+      },
+      {
+        "name": "devopsDescribeJenkinsJob",
+        "description": "Describe Jenkins job metadata and parameter definitions.",
+        "script": "mywork-devops-tools",
+        "handler": "describeJenkinsJob"
+      },
+      {
+        "name": "devopsGetJenkinsBuild",
+        "description": "Query Jenkins build status by build selector.",
+        "script": "mywork-devops-tools",
+        "handler": "getJenkinsBuild"
+      },
+      {
+        "name": "devopsGetJenkinsBuildProgress",
+        "description": "Track Jenkins queue/build progress and console output for one triggered deployment.",
+        "script": "mywork-devops-tools",
+        "handler": "getJenkinsBuildProgress"
+      },
+      {
+        "name": "devopsDownloadJenkinsArtifacts",
+        "description": "Download all available artifacts from one Jenkins build into a local directory.",
+        "script": "mywork-devops-tools",
+        "handler": "downloadJenkinsArtifacts"
+      },
+      {
+        "name": "devopsImportDevSettings",
+        "description": "Import workspace/requirements/Jenkins settings from app dev settings.",
+        "script": "mywork-devops-tools",
+        "handler": "importDevSettings"
+      },
+      {
+        "name": "devopsSaveDeployProfile",
+        "description": "Create or update one Jenkins deploy profile.",
+        "script": "mywork-devops-tools",
+        "handler": "saveDeployProfile"
+      },
+      {
+        "name": "devopsDeleteDeployProfile",
+        "description": "Delete one Jenkins deploy profile.",
+        "script": "mywork-devops-tools",
+        "handler": "deleteDeployProfile"
+      },
+      {
+        "name": "devopsSyncDeployProfileParams",
+        "description": "Refresh one saved deploy profile from Jenkins job parameter definitions.",
+        "script": "mywork-devops-tools",
+        "handler": "syncDeployProfileParams"
+      }
+    ]
+  },
+  "mcp": {
+    "tools": [
+      {
+        "name": "mywork.listProfiles",
+        "description": "List available session profiles for reuse.",
+        "script": "mywork-tools",
+        "handler": "listProfiles",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "withStateStats": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            },
+            "template": {
+              "withStateStats": true
+            },
+            "examples": [
+              {
+                "title": "list profiles",
+                "input": {
+                  "withStateStats": true
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "profiles": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              },
+              "required": [
+                "ok",
+                "profiles"
+              ]
+            }
+          },
+          "sideEffects": "read",
+          "riskLevel": "low",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "idempotent": true,
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.listTemplates",
+        "description": "List available context templates for selection.",
+        "script": "mywork-tools",
+        "handler": "listTemplates",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": false
+            },
+            "template": {},
+            "examples": [
+              {
+                "title": "list templates",
+                "input": {}
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "templates": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              },
+              "required": [
+                "ok",
+                "templates"
+              ]
+            }
+          },
+          "sideEffects": "read",
+          "riskLevel": "low",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "idempotent": true,
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.createJenkinsLoginProvider",
+        "description": "Generate or refresh a Jenkins login provider and bind it to one MyWork template.",
+        "script": "mywork-tools",
+        "handler": "createJenkinsLoginProvider",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "sessionTemplateId": {
+                  "type": "string"
+                },
+                "baseUrl": {
+                  "type": "string"
+                },
+                "targetName": {
+                  "type": "string"
+                },
+                "targetId": {
+                  "type": "string"
+                },
+                "providerId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sessionTemplateId",
+                "baseUrl"
+              ],
+              "additionalProperties": false
+            },
+            "template": {
+              "sessionTemplateId": "default",
+              "baseUrl": "https://jenkins.example.com",
+              "targetName": "prod-jenkins"
+            },
+            "examples": [
+              {
+                "title": "generate jenkins login provider",
+                "input": {
+                  "sessionTemplateId": "default",
+                  "baseUrl": "https://jenkins.example.com",
+                  "targetName": "prod-jenkins"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "targetName": {
+                  "type": "string"
+                },
+                "loginProvider": {
+                  "type": "object"
+                },
+                "template": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "ok",
+                "loginProvider",
+                "template"
+              ]
+            }
+          },
+          "sideEffects": "write",
+          "riskLevel": "medium",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "NOT_FOUND",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.getTemplate",
+        "description": "Get one context template by templateId.",
+        "script": "mywork-tools",
+        "handler": "getTemplate",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "templateId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "templateId"
+              ],
+              "additionalProperties": false
+            },
+            "template": {
+              "templateId": "default"
+            },
+            "examples": [
+              {
+                "title": "get template",
+                "input": {
+                  "templateId": "default"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "template": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "ok",
+                "template"
+              ]
+            }
+          },
+          "sideEffects": "read",
+          "riskLevel": "low",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "idempotent": true,
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "NOT_FOUND",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.previewTemplate",
+        "description": "Open a visible Chromium window for template preview and quick login validation.",
+        "script": "mywork-tools",
+        "handler": "previewTemplate",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "templateId": {
+                  "type": "string"
+                },
+                "profileId": {
+                  "type": "string"
+                },
+                "targetUrl": {
+                  "type": "string"
+                },
+                "timeoutMs": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "templateId"
+              ],
+              "additionalProperties": false
+            },
+            "template": {
+              "templateId": "default",
+              "profileId": "workspace-sso",
+              "targetUrl": "https://confluence.example.com",
+              "timeoutMs": 30000
+            },
+            "examples": [
+              {
+                "title": "preview template",
+                "input": {
+                  "templateId": "default",
+                  "targetUrl": "https://confluence.example.com"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "previewId": {
+                  "type": "string"
+                },
+                "templateId": {
+                  "type": "string"
+                },
+                "profileId": {
+                  "type": "string"
+                },
+                "targetUrl": {
+                  "type": "string"
+                },
+                "launchMode": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ok",
+                "previewId",
+                "templateId"
+              ]
+            }
+          },
+          "sideEffects": "external",
+          "riskLevel": "medium",
+          "requiresConfirmation": true,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "NOT_FOUND",
+          "STATE_NOT_FOUND",
+          "EXECUTION_FAILED",
+          "TIMEOUT"
+        ]
+      },
+      {
+        "name": "mywork.beginLogin",
+        "description": "Open manual login window for a profile and return loginSessionId.",
+        "script": "mywork-tools",
+        "handler": "beginLoginSession",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "profileId": {
+                  "type": "string"
+                },
+                "templateId": {
+                  "type": "string"
+                },
+                "loginUrl": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "profileId"
+              ],
+              "additionalProperties": false
+            },
+            "template": {
+              "profileId": "workspace-sso",
+              "templateId": "default",
+              "loginUrl": "https://sso.example.com/login"
+            },
+            "examples": [
+              {
+                "title": "manual login",
+                "input": {
+                  "profileId": "workspace-sso"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "loginSession": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "ok",
+                "loginSession"
+              ]
+            }
+          },
+          "sideEffects": "external",
+          "riskLevel": "medium",
+          "requiresConfirmation": true,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "NOT_FOUND",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.captureState",
+        "description": "Persist storageState from active manual login session.",
+        "script": "mywork-tools",
+        "handler": "captureLoginState",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "loginSessionId": {
+                  "type": "string"
+                },
+                "profileId": {
+                  "type": "string"
+                },
+                "closeAfterCapture": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            },
+            "template": {
+              "loginSessionId": "login_abcd1234",
+              "closeAfterCapture": false
+            },
+            "examples": [
+              {
+                "title": "capture by login session",
+                "input": {
+                  "loginSessionId": "login_abcd1234"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "profileId": {
+                  "type": "string"
+                },
+                "cookieCount": {
+                  "type": "number"
+                },
+                "originCount": {
+                  "type": "number"
+                },
+                "statePath": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ok",
+                "profileId",
+                "cookieCount",
+                "originCount",
+                "statePath"
+              ]
+            }
+          },
+          "sideEffects": "write",
+          "riskLevel": "medium",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "NOT_FOUND",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.rehydrate",
+        "description": "Rehydrate a browser context from saved state and verify target page login state.",
+        "script": "mywork-tools",
+        "handler": "rehydrateSession",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "profileId": {
+                  "type": "string"
+                },
+                "templateId": {
+                  "type": "string"
+                },
+                "targetUrl": {
+                  "type": "string"
+                },
+                "headless": {
+                  "type": "boolean"
+                },
+                "captureScreenshot": {
+                  "type": "boolean"
+                },
+                "verify": {
+                  "type": "object",
+                  "properties": {
+                    "urlIncludes": {
+                      "type": "string"
+                    },
+                    "selector": {
+                      "type": "string"
+                    },
+                    "timeoutMs": {
+                      "type": "number"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "profileId"
+              ],
+              "additionalProperties": false
+            },
+            "template": {
+              "profileId": "workspace-sso",
+              "templateId": "default",
+              "targetUrl": "https://confluence.example.com",
+              "headless": true,
+              "captureScreenshot": false,
+              "verify": {
+                "urlIncludes": "confluence.example.com",
+                "selector": ".user-avatar"
+              }
+            },
+            "examples": [
+              {
+                "title": "verify with selector",
+                "input": {
+                  "profileId": "workspace-sso",
+                  "targetUrl": "https://confluence.example.com",
+                  "verify": {
+                    "selector": ".user-avatar"
+                  }
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "profileId": {
+                  "type": "string"
+                },
+                "verified": {
+                  "type": "boolean"
+                },
+                "finalUrl": {
+                  "type": "string"
+                },
+                "runId": {
+                  "type": "string"
+                },
+                "screenshotPath": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ok",
+                "profileId",
+                "verified"
+              ]
+            }
+          },
+          "sideEffects": "external",
+          "riskLevel": "medium",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "NOT_FOUND",
+          "STATE_NOT_FOUND",
+          "EXECUTION_FAILED",
+          "TIMEOUT"
+        ]
+      },
+      {
+        "name": "mywork.listActiveSsoAutomations",
+        "description": "List active SSO automation runs and current stages.",
+        "script": "mywork-tools",
+        "handler": "listActiveSsoAutomations",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": false
+            },
+            "template": {},
+            "examples": [
+              {
+                "title": "list active sso runs",
+                "input": {}
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "runs": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              },
+              "required": [
+                "ok",
+                "runs"
+              ]
+            }
+          },
+          "sideEffects": "read",
+          "riskLevel": "low",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "idempotent": true,
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.startSsoAutomation",
+        "description": "Start SSO automation flow and return captcha challenge for human input.",
+        "script": "mywork-tools",
+        "handler": "startSsoAutomation",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "templateId": {
+                  "type": "string"
+                },
+                "proxyServer": {
+                  "type": "string"
+                },
+                "loginAutomation": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "presetId": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "targetUrl": {
+                      "type": "string"
+                    },
+                    "entryMode": {
+                      "type": "string",
+                      "enum": [
+                        "auto",
+                        "sso-init",
+                        "authorize"
+                      ]
+                    },
+                    "ssoInitUrl": {
+                      "type": "string"
+                    },
+                    "authorizeUrl": {
+                      "type": "string"
+                    },
+                    "providerLoginUrlPattern": {
+                      "type": "string"
+                    },
+                    "successUrlPattern": {
+                      "type": "string"
+                    },
+                    "profileId": {
+                      "type": "string"
+                    },
+                    "profileName": {
+                      "type": "string"
+                    },
+                    "saveProfile": {
+                      "type": "boolean"
+                    },
+                    "keepBrowserOpen": {
+                      "type": "boolean"
+                    },
+                    "notes": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "targetUrl": {
+                  "type": "string"
+                },
+                "entryMode": {
+                  "type": "string",
+                  "enum": [
+                    "auto",
+                    "sso-init",
+                    "authorize"
+                  ]
+                },
+                "ssoInitUrl": {
+                  "type": "string"
+                },
+                "authorizeUrl": {
+                  "type": "string"
+                },
+                "providerLoginUrlPattern": {
+                  "type": "string"
+                },
+                "successUrlPattern": {
+                  "type": "string"
+                },
+                "username": {
+                  "type": "string"
+                },
+                "password": {
+                  "type": "string"
+                },
+                "profileId": {
+                  "type": "string"
+                },
+                "profileName": {
+                  "type": "string"
+                },
+                "saveProfile": {
+                  "type": "boolean"
+                },
+                "keepBrowserOpen": {
+                  "type": "boolean"
+                },
+                "timeoutMs": {
+                  "type": "number"
+                },
+                "headless": {
+                  "type": "boolean"
+                },
+                "ignoreHTTPSErrors": {
+                  "type": "boolean"
+                },
+                "captchaImagePath": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "username",
+                "password"
+              ],
+              "additionalProperties": false
+            },
+            "template": {
+              "templateId": "default",
+              "loginAutomation": {
+                "enabled": true,
+                "presetId": "builtin-mywork-sso",
+                "label": "MyWork 默认 SSO",
+                "targetUrl": "https://portal.example.com/workbench",
+                "entryMode": "sso-init",
+                "ssoInitUrl": "https://portal.example.com/plugins/servlet/oauth/auth?return_to=%2Fworkbench",
+                "providerLoginUrlPattern": "sso\\.example\\.com/oauth/login\\.html",
+                "saveProfile": true
+              },
+              "username": "demo-user",
+              "password": "******"
+            },
+            "examples": [
+              {
+                "title": "start captcha flow with template defaults",
+                "input": {
+                  "templateId": "default",
+                  "username": "demo-user",
+                  "password": "******"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "runId": {
+                  "type": "string"
+                },
+                "stage": {
+                  "type": "string"
+                },
+                "captchaImagePath": {
+                  "type": "string"
+                },
+                "captchaDataUrl": {
+                  "type": "string"
+                },
+                "finalUrl": {
+                  "type": "string"
+                },
+                "pageTitle": {
+                  "type": "string"
+                },
+                "profile": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "ok",
+                "stage"
+              ]
+            }
+          },
+          "sideEffects": "external",
+          "riskLevel": "high",
+          "requiresConfirmation": true,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "NOT_FOUND",
+          "EXECUTION_FAILED",
+          "TIMEOUT"
+        ]
+      },
+      {
+        "name": "mywork.submitSsoCaptcha",
+        "description": "Submit image captcha and request SMS verification code.",
+        "script": "mywork-tools",
+        "handler": "submitSsoCaptcha",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "runId": {
+                  "type": "string"
+                },
+                "imageCode": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "runId",
+                "imageCode"
+              ],
+              "additionalProperties": false
+            },
+            "template": {
+              "runId": "sso_1234",
+              "imageCode": "8c32"
+            },
+            "examples": [
+              {
+                "title": "submit captcha",
+                "input": {
+                  "runId": "sso_1234",
+                  "imageCode": "8c32"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "runId": {
+                  "type": "string"
+                },
+                "stage": {
+                  "type": "string"
+                },
+                "currentUrl": {
+                  "type": "string"
+                },
+                "codeRequest": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "ok",
+                "runId",
+                "stage"
+              ]
+            }
+          },
+          "sideEffects": "external",
+          "riskLevel": "medium",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "NOT_FOUND",
+          "EXECUTION_FAILED",
+          "TIMEOUT"
+        ]
+      },
+      {
+        "name": "mywork.submitSsoSms",
+        "description": "Submit SMS code to finalize SSO login and optionally persist session state.",
+        "script": "mywork-tools",
+        "handler": "submitSsoSms",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "runId": {
+                  "type": "string"
+                },
+                "smsCode": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "runId",
+                "smsCode"
+              ],
+              "additionalProperties": false
+            },
+            "template": {
+              "runId": "sso_1234",
+              "smsCode": "553203"
+            },
+            "examples": [
+              {
+                "title": "submit sms",
+                "input": {
+                  "runId": "sso_1234",
+                  "smsCode": "553203"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "runId": {
+                  "type": "string"
+                },
+                "stage": {
+                  "type": "string"
+                },
+                "finalUrl": {
+                  "type": "string"
+                },
+                "pageTitle": {
+                  "type": "string"
+                },
+                "cookieNames": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "profile": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "ok",
+                "runId",
+                "stage"
+              ]
+            }
+          },
+          "sideEffects": "external",
+          "riskLevel": "high",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "NOT_FOUND",
+          "EXECUTION_FAILED",
+          "TIMEOUT"
+        ]
+      },
+      {
+        "name": "mywork.cancelSsoAutomation",
+        "description": "Cancel one or all active SSO automation runs.",
+        "script": "mywork-tools",
+        "handler": "cancelSsoAutomation",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "runId": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            },
+            "template": {
+              "runId": "sso_1234"
+            },
+            "examples": [
+              {
+                "title": "cancel one run",
+                "input": {
+                  "runId": "sso_1234"
+                }
+              },
+              {
+                "title": "cancel all runs",
+                "input": {}
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "closedRunIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "ok",
+                "closedRunIds"
+              ]
+            }
+          },
+          "sideEffects": "write",
+          "riskLevel": "medium",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "NOT_FOUND",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.transferListProfiles",
+        "description": "List available Transfer profiles.",
+        "script": "mywork-transfer-tools",
+        "handler": "listProfiles",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": false
+            },
+            "template": {},
+            "examples": [
+              {
+                "title": "list transfer profiles",
+                "input": {}
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "profiles": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              },
+              "required": [
+                "ok",
+                "profiles"
+              ]
+            }
+          },
+          "sideEffects": "read",
+          "riskLevel": "low",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "idempotent": true,
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.transferSaveProfile",
+        "description": "Create or update one Transfer profile.",
+        "script": "mywork-transfer-tools",
+        "handler": "saveProfile",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "host": {
+                  "type": "string"
+                },
+                "port": {
+                  "type": "number"
+                },
+                "username": {
+                  "type": "string"
+                },
+                "password": {
+                  "type": "string"
+                },
+                "rememberPassword": {
+                  "type": "boolean"
+                },
+                "proxy": {
+                  "type": "object",
+                  "properties": {
+                    "server": {
+                      "type": "string"
+                    },
+                    "username": {
+                      "type": "string"
+                    },
+                    "password": {
+                      "type": "string"
+                    },
+                    "bypass": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "timeoutMs": {
+                  "type": "number"
+                },
+                "overwrite": {
+                  "type": "boolean"
+                },
+                "writeMd5Txt": {
+                  "type": "boolean"
+                },
+                "downloadRemotePaths": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "downloadLocalDir": {
+                  "type": "string"
+                },
+                "downloadLocalFileName": {
+                  "type": "string"
+                },
+                "uploadLocalPaths": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "uploadRemoteDir": {
+                  "type": "string"
+                },
+                "uploadRemotePaths": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "confluenceBaseUrl": {
+                  "type": "string"
+                },
+                "confluencePageId": {
+                  "type": "string"
+                },
+                "confluenceUploadUrl": {
+                  "type": "string"
+                },
+                "confluencePathPrefix": {
+                  "type": "string"
+                },
+                "confluenceTemplateId": {
+                  "type": "string"
+                },
+                "confluenceTargetDir": {
+                  "type": "string"
+                },
+                "confluenceComment": {
+                  "type": "string"
+                },
+                "confluenceMinorEdit": {
+                  "type": "boolean"
+                },
+                "notes": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "host",
+                "username"
+              ],
+              "additionalProperties": false
+            },
+            "template": {
+              "name": "prod-sftp",
+              "host": "11.112.0.16",
+              "port": 22,
+              "username": "appuser",
+              "downloadRemotePaths": [
+                "/tmp/report.zip"
+              ],
+              "downloadLocalDir": "artifacts"
+            },
+            "examples": [
+              {
+                "title": "create transfer profile",
+                "input": {
+                  "name": "prod-sftp",
+                  "host": "11.112.0.16",
+                  "port": 22,
+                  "username": "appuser"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "profile": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "ok",
+                "profile"
+              ]
+            }
+          },
+          "sideEffects": "write",
+          "riskLevel": "medium",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.transferDeleteProfile",
+        "description": "Delete one Transfer profile by profileId.",
+        "script": "mywork-transfer-tools",
+        "handler": "deleteProfile",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "profileId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "profileId"
+              ],
+              "additionalProperties": false
+            },
+            "template": {
+              "profileId": "prod-sftp"
+            },
+            "examples": [
+              {
+                "title": "delete profile",
+                "input": {
+                  "profileId": "prod-sftp"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "profileId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ok",
+                "profileId"
+              ]
+            }
+          },
+          "sideEffects": "write",
+          "riskLevel": "medium",
+          "requiresConfirmation": true,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "NOT_FOUND",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.transferImportLegacyProfiles",
+        "description": "Import legacy Transfer profiles from old MyWork legacy data.",
+        "script": "mywork-transfer-tools",
+        "handler": "importLegacyProfiles",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "legacyPath": {
+                  "type": "string"
+                },
+                "skipExistingByName": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            },
+            "template": {
+              "skipExistingByName": true
+            },
+            "examples": [
+              {
+                "title": "import legacy profiles",
+                "input": {
+                  "skipExistingByName": true
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "importedCount": {
+                  "type": "number"
+                },
+                "skippedCount": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "ok",
+                "importedCount",
+                "skippedCount"
+              ]
+            }
+          },
+          "sideEffects": "write",
+          "riskLevel": "medium",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.transferListLocalEntries",
+        "description": "List local files/directories for Transfer upload selection.",
+        "script": "mywork-transfer-tools",
+        "handler": "listLocalEntries",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "dirPath": {
+                  "type": "string"
+                },
+                "recursive": {
+                  "type": "boolean"
+                },
+                "includeHidden": {
+                  "type": "boolean"
+                },
+                "includeDirectories": {
+                  "type": "boolean"
+                },
+                "maxEntries": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "dirPath"
+              ],
+              "additionalProperties": false
+            },
+            "template": {
+              "dirPath": "/path/to/Downloads",
+              "recursive": true,
+              "maxEntries": 800
+            },
+            "examples": [
+              {
+                "title": "list local directory",
+                "input": {
+                  "dirPath": "/path/to/Downloads"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "dirPath": {
+                  "type": "string"
+                },
+                "entries": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              },
+              "required": [
+                "ok",
+                "dirPath",
+                "entries"
+              ]
+            }
+          },
+          "sideEffects": "read",
+          "riskLevel": "low",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "idempotent": true,
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.transferListRemoteEntries",
+        "description": "List remote directory entries via SFTP for file browser.",
+        "script": "mywork-transfer-tools",
+        "handler": "listRemoteEntries",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "profileId": {
+                  "type": "string"
+                },
+                "remotePath": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "profileId"
+              ],
+              "additionalProperties": false
+            },
+            "template": {
+              "profileId": "profile_xxx",
+              "remotePath": "/remote/path"
+            },
+            "examples": [
+              {
+                "title": "list remote directory",
+                "input": {
+                  "profileId": "profile_xxx",
+                  "remotePath": "/remote/path"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "remotePath": {
+                  "type": "string"
+                },
+                "entries": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "isDirectory": {
+                        "type": "boolean"
+                      },
+                      "sizeBytes": {
+                        "type": "number"
+                      },
+                      "mtimeMs": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              },
+              "required": [
+                "ok",
+                "remotePath",
+                "entries"
+              ]
+            }
+          },
+          "sideEffects": "read",
+          "riskLevel": "low",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "idempotent": true,
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.transferDownloadFiles",
+        "description": "Download one or more files over SFTP by profile or direct parameters.",
+        "script": "mywork-transfer-tools",
+        "handler": "downloadFiles",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "profileId": {
+                  "type": "string"
+                },
+                "host": {
+                  "type": "string"
+                },
+                "port": {
+                  "type": "number"
+                },
+                "username": {
+                  "type": "string"
+                },
+                "password": {
+                  "type": "string"
+                },
+                "privateKey": {
+                  "type": "string"
+                },
+                "privateKeyPath": {
+                  "type": "string"
+                },
+                "remotePaths": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "remotePath": {
+                  "type": "string"
+                },
+                "localDir": {
+                  "type": "string"
+                },
+                "localFileName": {
+                  "type": "string"
+                },
+                "timeoutMs": {
+                  "type": "number"
+                },
+                "overwrite": {
+                  "type": "boolean"
+                },
+                "writeMd5Txt": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            },
+            "template": {
+              "profileId": "prod-sftp",
+              "remotePaths": [
+                "/tmp/report.zip"
+              ],
+              "localDir": "artifacts",
+              "writeMd5Txt": true
+            },
+            "examples": [
+              {
+                "title": "download with profile",
+                "input": {
+                  "profileId": "prod-sftp",
+                  "remotePaths": [
+                    "/tmp/report.zip"
+                  ]
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "mode": {
+                  "type": "string"
+                },
+                "fileCount": {
+                  "type": "number"
+                },
+                "files": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              },
+              "required": [
+                "ok",
+                "mode",
+                "fileCount",
+                "files"
+              ]
+            }
+          },
+          "sideEffects": "external",
+          "riskLevel": "medium",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "NOT_FOUND",
+          "EXECUTION_FAILED",
+          "TIMEOUT"
+        ]
+      },
+      {
+        "name": "mywork.transferUploadFiles",
+        "description": "Upload one or more local files over SFTP by profile or direct parameters.",
+        "script": "mywork-transfer-tools",
+        "handler": "uploadFiles",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "profileId": {
+                  "type": "string"
+                },
+                "host": {
+                  "type": "string"
+                },
+                "port": {
+                  "type": "number"
+                },
+                "username": {
+                  "type": "string"
+                },
+                "password": {
+                  "type": "string"
+                },
+                "privateKey": {
+                  "type": "string"
+                },
+                "privateKeyPath": {
+                  "type": "string"
+                },
+                "localPaths": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "localPath": {
+                  "type": "string"
+                },
+                "remoteDir": {
+                  "type": "string"
+                },
+                "remotePaths": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "remotePath": {
+                  "type": "string"
+                },
+                "timeoutMs": {
+                  "type": "number"
+                },
+                "overwrite": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            },
+            "template": {
+              "profileId": "prod-sftp",
+              "localPaths": [
+                "/path/to/Downloads/report.zip"
+              ],
+              "remoteDir": "/tmp/uploads"
+            },
+            "examples": [
+              {
+                "title": "upload with profile",
+                "input": {
+                  "profileId": "prod-sftp",
+                  "localPaths": [
+                    "/path/to/Downloads/report.zip"
+                  ],
+                  "remoteDir": "/tmp/uploads"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "mode": {
+                  "type": "string"
+                },
+                "fileCount": {
+                  "type": "number"
+                },
+                "files": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              },
+              "required": [
+                "ok",
+                "mode",
+                "fileCount",
+                "files"
+              ]
+            }
+          },
+          "sideEffects": "external",
+          "riskLevel": "medium",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "NOT_FOUND",
+          "EXECUTION_FAILED",
+          "TIMEOUT"
+        ]
+      },
+      {
+        "name": "mywork.transferUploadToConfluence",
+        "description": "Upload local files to Confluence attachments with template-driven session authentication state.",
+        "script": "mywork-transfer-tools",
+        "handler": "uploadToConfluence",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "templateId": {
+                  "type": "string"
+                },
+                "localPaths": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "localPath": {
+                  "type": "string"
+                },
+                "uploadUrl": {
+                  "type": "string"
+                },
+                "baseUrl": {
+                  "type": "string"
+                },
+                "pageId": {
+                  "type": "string"
+                },
+                "pathPrefix": {
+                  "type": "string"
+                },
+                "targetDir": {
+                  "type": "string"
+                },
+                "comment": {
+                  "type": "string"
+                },
+                "minorEdit": {
+                  "type": "boolean"
+                },
+                "timeoutMs": {
+                  "type": "number"
+                },
+                "sessionHubStorePath": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "templateId"
+              ],
+              "additionalProperties": false
+            },
+            "template": {
+              "templateId": "default",
+              "localPaths": [
+                "/path/to/Downloads/report.zip"
+              ],
+              "baseUrl": "https://confluence.example.com",
+              "pageId": "123456"
+            },
+            "examples": [
+              {
+                "title": "upload attachment by page id",
+                "input": {
+                  "templateId": "default",
+                  "localPaths": [
+                    "/path/to/Downloads/report.zip"
+                  ],
+                  "baseUrl": "https://confluence.example.com",
+                  "pageId": "123456"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "mode": {
+                  "type": "string"
+                },
+                "uploadUrl": {
+                  "type": "string"
+                },
+                "fileCount": {
+                  "type": "number"
+                },
+                "files": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              },
+              "required": [
+                "ok",
+                "mode",
+                "uploadUrl",
+                "fileCount",
+                "files"
+              ]
+            }
+          },
+          "sideEffects": "external",
+          "riskLevel": "high",
+          "requiresConfirmation": true,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "NOT_FOUND",
+          "STATE_NOT_FOUND",
+          "EXECUTION_FAILED",
+          "TIMEOUT"
+        ]
+      },
+      {
+        "name": "mywork.requirementsListTemplates",
+        "description": "List requirement resource templates.",
+        "script": "mywork-requirements-tools",
+        "handler": "listRequirementTemplates",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": false
+            },
+            "template": {},
+            "examples": [
+              {
+                "title": "list templates",
+                "input": {}
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "templates": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              },
+              "required": [
+                "ok",
+                "templates"
+              ]
+            }
+          },
+          "sideEffects": "read",
+          "riskLevel": "low",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "idempotent": true,
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.requirementsSaveTemplate",
+        "description": "Create or update one requirement resource template.",
+        "script": "mywork-requirements-tools",
+        "handler": "saveRequirementTemplate",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "titleField": {
+                  "type": "string"
+                },
+                "fields": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      },
+                      "required": {
+                        "type": "boolean"
+                      },
+                      "placeholder": {
+                        "type": "string"
+                      },
+                      "pickerMode": {
+                        "type": "string"
+                      },
+                      "options": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "showInCard": {
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "name",
+                "fields"
+              ],
+              "additionalProperties": false
+            },
+            "template": {
+              "name": "frontend-resource-template",
+              "description": "Collect resources for one UI execution task.",
+              "titleField": "taskName",
+              "fields": [
+                {
+                  "id": "taskName",
+                  "label": "Task Name",
+                  "type": "text",
+                  "required": false,
+                  "showInCard": true
+                },
+                {
+                  "id": "requirementPath",
+                  "label": "Requirement Path",
+                  "type": "path",
+                  "required": true,
+                  "pickerMode": "folder",
+                  "showInCard": true
+                }
+              ]
+            },
+            "examples": [
+              {
+                "title": "create template",
+                "input": {
+                  "name": "frontend-resource-template",
+                  "fields": [
+                    {
+                      "id": "taskName",
+                      "label": "Task Name",
+                      "type": "text"
+                    },
+                    {
+                      "id": "requirementPath",
+                      "label": "Requirement Path",
+                      "type": "path",
+                      "required": true,
+                      "pickerMode": "folder"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "template": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "ok",
+                "template"
+              ]
+            }
+          },
+          "sideEffects": "write",
+          "riskLevel": "medium",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.requirementsDeleteTemplate",
+        "description": "Delete one requirement resource template.",
+        "script": "mywork-requirements-tools",
+        "handler": "deleteRequirementTemplate",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "templateId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "templateId"
+              ],
+              "additionalProperties": false
+            },
+            "template": {
+              "templateId": "frontend-resource-template"
+            },
+            "examples": [
+              {
+                "title": "delete template",
+                "input": {
+                  "templateId": "frontend-resource-template"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "templateId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ok",
+                "templateId"
+              ]
+            }
+          },
+          "sideEffects": "write",
+          "riskLevel": "medium",
+          "requiresConfirmation": true,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "NOT_FOUND",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.requirementsList",
+        "description": "List requirement resource instances.",
+        "script": "mywork-requirements-tools",
+        "handler": "listRequirements",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": false
+            },
+            "template": {},
+            "examples": [
+              {
+                "title": "list requirements",
+                "input": {}
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "requirements": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              },
+              "required": [
+                "ok",
+                "requirements"
+              ]
+            }
+          },
+          "sideEffects": "read",
+          "riskLevel": "low",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "idempotent": true,
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.requirementsSave",
+        "description": "Create or update one requirement resource instance.",
+        "script": "mywork-requirements-tools",
+        "handler": "saveRequirement",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "templateId": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "taskName": {
+                  "type": "string"
+                },
+                "requirementPath": {
+                  "type": "string"
+                },
+                "uiPath": {
+                  "type": "string"
+                },
+                "remotePath": {
+                  "type": "string"
+                },
+                "notes": {
+                  "type": "string"
+                },
+                "values": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "additionalProperties": false
+            },
+            "template": {
+              "templateId": "default-resource-template",
+              "taskName": "Homepage revamp",
+              "requirementPath": "/path/to/work/feature-123/requirements",
+              "uiPath": "/path/to/work/feature-123/ui",
+              "remotePath": "/path/to/work/feature-123/remote",
+              "notes": "Use these resources when preparing the UI execution task."
+            },
+            "examples": [
+              {
+                "title": "create default resource instance",
+                "input": {
+                  "templateId": "default-resource-template",
+                  "requirementPath": "/path/to/work/feature-123/requirements",
+                  "uiPath": "/path/to/work/feature-123/ui"
+                }
+              },
+              {
+                "title": "create custom resource instance",
+                "input": {
+                  "templateId": "frontend-resource-template",
+                  "values": {
+                    "taskName": "Homepage revamp",
+                    "requirementPath": "/path/to/work/feature-123/requirements"
+                  }
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "requirement": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "ok",
+                "requirement"
+              ]
+            }
+          },
+          "sideEffects": "write",
+          "riskLevel": "medium",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.requirementsDelete",
+        "description": "Delete one requirement resource instance by requirementId.",
+        "script": "mywork-requirements-tools",
+        "handler": "deleteRequirement",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "requirementId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "requirementId"
+              ],
+              "additionalProperties": false
+            },
+            "template": {
+              "requirementId": "feature-123"
+            },
+            "examples": [
+              {
+                "title": "delete requirement mapping",
+                "input": {
+                  "requirementId": "feature-123"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "requirementId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ok",
+                "requirementId"
+              ]
+            }
+          },
+          "sideEffects": "write",
+          "riskLevel": "medium",
+          "requiresConfirmation": true,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "NOT_FOUND",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.workflowLoadDashboard",
+        "description": "Load the task workflow dashboard with tasks and required lookup catalogs.",
+        "script": "mywork-task-workflow-tools",
+        "handler": "workflowLoadDashboard",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": false
+            },
+            "template": {},
+            "examples": [
+              {
+                "title": "load workflow dashboard",
+                "input": {}
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "statePath": {
+                  "type": "string"
+                },
+                "tasks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "projects": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "deployProfiles": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "requirements": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "templates": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              },
+              "required": [
+                "ok",
+                "tasks",
+                "projects",
+                "deployProfiles",
+                "requirements",
+                "templates"
+              ]
+            }
+          },
+          "sideEffects": "read",
+          "riskLevel": "low",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "idempotent": true,
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.workflowListTasks",
+        "description": "List saved workflow tasks for the MyWork task center.",
+        "script": "mywork-task-workflow-tools",
+        "handler": "workflowListTasks",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": false
+            },
+            "template": {},
+            "examples": [
+              {
+                "title": "list workflow tasks",
+                "input": {}
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "tasks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "total": {
+                  "type": "number"
+                },
+                "statePath": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ok",
+                "tasks",
+                "total",
+                "statePath"
+              ]
+            }
+          },
+          "sideEffects": "read",
+          "riskLevel": "low",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "idempotent": true,
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.workflowSaveTask",
+        "description": "Create or update one workflow task definition for Bug fix or feature analysis.",
+        "script": "mywork-task-workflow-tools",
+        "handler": "workflowSaveTask",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "projectId": {
+                  "type": "string"
+                },
+                "sourceBranch": {
+                  "type": "string"
+                },
+                "targetBranch": {
+                  "type": "string"
+                },
+                "deployProfileId": {
+                  "type": "string"
+                },
+                "cliTemplateId": {
+                  "type": "string"
+                },
+                "requirementId": {
+                  "type": "string"
+                },
+                "requirementPath": {
+                  "type": "string"
+                },
+                "resourcePaths": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "outputDir": {
+                  "type": "string"
+                },
+                "templateValues": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "templateValuesText": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "projectId",
+                "cliTemplateId"
+              ],
+              "additionalProperties": false
+            },
+            "template": {
+              "type": "feature-analysis",
+              "name": "功能点分析 · billing-api",
+              "projectId": "proj_billing_api",
+              "requirementId": "resource_billing_phase2",
+              "requirementPath": "/path/to/work/requirements/billing-phase2",
+              "outputDir": "/path/to/work/requirements/billing-phase2/artifacts/feature-analysis/billing-api",
+              "resourcePaths": [
+                "/path/to/work/design/billing-phase2",
+                "/path/to/work/wiki/api-billing-phase2"
+              ],
+              "description": "结合需求目录和项目代码，输出功能点评估与概要设计文档。",
+              "cliTemplateId": "skill-resource-runner",
+              "templateValues": {
+                "documentStyle": "detailed"
+              }
+            },
+            "examples": [
+              {
+                "title": "create feature analysis task",
+                "input": {
+                  "type": "feature-analysis",
+                  "projectId": "proj_billing_api",
+                  "requirementPath": "/path/to/work/requirements/billing-phase2",
+                  "outputDir": "/path/to/work/requirements/billing-phase2/artifacts/feature-analysis/billing-api",
+                  "cliTemplateId": "skill-resource-runner"
+                }
+              },
+              {
+                "title": "create bugfix task",
+                "input": {
+                  "type": "bugfix",
+                  "description": "修复线上支付回调重复入账问题，并补充必要验证。",
+                  "projectId": "proj_billing_api",
+                  "sourceBranch": "release/stable",
+                  "targetBranch": "main",
+                  "deployProfileId": "deploy_billing_staging",
+                  "cliTemplateId": "bugfix-cli-template"
+                }
+              },
+              {
+                "title": "update workflow task",
+                "input": {
+                  "id": "wf_1741680000000_ab12cd",
+                  "type": "feature-analysis",
+                  "projectId": "proj_billing_api",
+                  "requirementId": "resource_billing_phase2",
+                  "requirementPath": "/path/to/work/requirements/billing-phase2",
+                  "outputDir": "/path/to/work/requirements/billing-phase2/artifacts/feature-analysis/billing-api",
+                  "cliTemplateId": "skill-resource-runner"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "task": {
+                  "type": "object"
+                },
+                "tasks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              },
+              "required": [
+                "ok",
+                "task",
+                "tasks"
+              ]
+            }
+          },
+          "sideEffects": "write",
+          "riskLevel": "medium",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "NOT_FOUND",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.workflowDeleteTask",
+        "description": "Delete one saved workflow task by taskId.",
+        "script": "mywork-task-workflow-tools",
+        "handler": "workflowDeleteTask",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "taskId": {
+                  "type": "string"
+                },
+                "cliTemplateId": {
+                  "type": "string"
+                },
+                "templateValues": {
+                  "type": "object"
+                },
+                "executionTask": {
+                  "type": "object"
+                },
+                "executionTaskPrompt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "taskId"
+              ],
+              "additionalProperties": false
+            },
+            "template": {
+              "taskId": "wf_1741680000000_ab12cd"
+            },
+            "examples": [
+              {
+                "title": "delete workflow task",
+                "input": {
+                  "taskId": "wf_1741680000000_ab12cd"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "taskId": {
+                  "type": "string"
+                },
+                "total": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "ok",
+                "taskId",
+                "total"
+              ]
+            }
+          },
+          "sideEffects": "write",
+          "riskLevel": "medium",
+          "requiresConfirmation": true,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "NOT_FOUND",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.workflowStartTask",
+        "description": "Start one workflow task by preparing its work context and creating the linked Execution Hub task.",
+        "script": "mywork-task-workflow-tools",
+        "handler": "workflowStartTask",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "taskId": {
+                  "type": "string"
+                },
+                "cliTemplateId": {
+                  "type": "string"
+                },
+                "templateValues": {
+                  "type": "object"
+                },
+                "executionTask": {
+                  "type": "object"
+                },
+                "executionTaskPrompt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "taskId"
+              ],
+              "additionalProperties": false
+            },
+            "template": {
+              "taskId": "wf_1741680000000_ab12cd"
+            },
+            "examples": [
+              {
+                "title": "start workflow task",
+                "input": {
+                  "taskId": "wf_1741680000000_ab12cd"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "task": {
+                  "type": "object"
+                },
+                "executionTask": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "ok"
+              ]
+            }
+          },
+          "sideEffects": "external",
+          "riskLevel": "high",
+          "requiresConfirmation": true,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "NOT_FOUND",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.workflowSyncTaskWriteback",
+        "description": "Sync linked Execution Hub tasks and continue workflow-specific post processing such as merge, deploy, or artifact checks.",
+        "script": "mywork-task-workflow-tools",
+        "handler": "workflowSyncTaskWriteback",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "limit": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": false
+            },
+            "template": {
+              "limit": 100
+            },
+            "examples": [
+              {
+                "title": "sync workflow writeback",
+                "input": {
+                  "limit": 100
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "changed": {
+                  "type": "boolean"
+                },
+                "total": {
+                  "type": "number"
+                },
+                "tasks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              },
+              "required": [
+                "ok",
+                "changed",
+                "total",
+                "tasks"
+              ]
+            }
+          },
+          "sideEffects": "external",
+          "riskLevel": "high",
+          "requiresConfirmation": true,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.devopsListProjects",
+        "description": "List DevOps project context entries for AI routing.",
+        "script": "mywork-devops-tools",
+        "handler": "listProjects",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string"
+                },
+                "limit": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": false
+            },
+            "template": {
+              "query": "",
+              "limit": 200
+            },
+            "examples": [
+              {
+                "title": "list projects",
+                "input": {
+                  "query": "billing"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "total": {
+                  "type": "number"
+                },
+                "projects": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              },
+              "required": [
+                "ok",
+                "projects"
+              ]
+            }
+          },
+          "sideEffects": "read",
+          "riskLevel": "low",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          },
+          "idempotent": true
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.devopsSaveProject",
+        "description": "Create or update one project context entry.",
+        "script": "mywork-devops-tools",
+        "handler": "saveProject",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "repoUrl": {
+                  "type": "string"
+                },
+                "localPath": {
+                  "type": "string"
+                },
+                "defaultBranch": {
+                  "type": "string"
+                },
+                "keywords": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "jenkinsTargetId": {
+                  "type": "string"
+                },
+                "notes": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "localPath"
+              ],
+              "additionalProperties": false
+            },
+            "template": {
+              "name": "billing-api",
+              "repoUrl": "https://git.example.com/team/billing-api.git",
+              "localPath": "/path/to/git/billing-api",
+              "defaultBranch": "main",
+              "keywords": [
+                "billing",
+                "payment",
+                "invoice"
+              ]
+            },
+            "examples": [
+              {
+                "title": "save project",
+                "input": {
+                  "name": "billing-api",
+                  "localPath": "/path/to/git/billing-api"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "project": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "ok",
+                "project"
+              ]
+            }
+          },
+          "sideEffects": "write",
+          "riskLevel": "medium",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.devopsDeleteProject",
+        "description": "Delete one project context entry by projectId.",
+        "script": "mywork-devops-tools",
+        "handler": "deleteProject",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "projectId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "projectId"
+              ],
+              "additionalProperties": false
+            },
+            "template": {
+              "projectId": "proj_xxx"
+            },
+            "examples": [
+              {
+                "title": "delete project",
+                "input": {
+                  "projectId": "proj_xxx"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "projectId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ok",
+                "projectId"
+              ]
+            }
+          },
+          "sideEffects": "write",
+          "riskLevel": "medium",
+          "requiresConfirmation": true,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "NOT_FOUND",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.devopsListDeployProfiles",
+        "description": "List saved Jenkins deploy profiles for one-click deployment.",
+        "script": "mywork-devops-tools",
+        "handler": "listDeployProfiles",
+        "io": {
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          },
+          "sideEffects": "read",
+          "riskLevel": "low",
+          "requiresConfirmation": false,
+          "idempotent": true,
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string"
+                },
+                "projectId": {
+                  "type": "string"
+                },
+                "limit": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": false
+            },
+            "template": {
+              "query": "",
+              "projectId": "",
+              "limit": 200
+            },
+            "examples": [
+              {
+                "title": "list deploy profiles",
+                "input": {
+                  "projectId": "proj_xxx"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "total": {
+                  "type": "number"
+                },
+                "profiles": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              },
+              "required": [
+                "ok",
+                "profiles"
+              ]
+            }
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.devopsMatchProject",
+        "description": "Match best projects from context text for downstream git/deploy operations.",
+        "script": "mywork-devops-tools",
+        "handler": "matchProject",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "context": {
+                  "type": "string"
+                },
+                "topK": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "context"
+              ],
+              "additionalProperties": false
+            },
+            "template": {
+              "context": "billing 发布",
+              "topK": 3
+            },
+            "examples": [
+              {
+                "title": "match project",
+                "input": {
+                  "context": "payment api"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "context": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "number"
+                },
+                "matches": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              },
+              "required": [
+                "ok",
+                "matches"
+              ]
+            }
+          },
+          "sideEffects": "read",
+          "riskLevel": "low",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          },
+          "idempotent": true
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.devopsScanGitRepos",
+        "description": "Scan workspace directory and list detected local git repositories.",
+        "script": "mywork-devops-tools",
+        "handler": "scanGitRepos",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "workspacePath": {
+                  "type": "string"
+                },
+                "maxDepth": {
+                  "type": "number"
+                },
+                "maxRepos": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": false
+            },
+            "template": {
+              "workspacePath": "/path/to/gitproject",
+              "maxDepth": 2,
+              "maxRepos": 200
+            },
+            "examples": [
+              {
+                "title": "scan git repos",
+                "input": {
+                  "workspacePath": "/path/to/gitproject"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "workspacePath": {
+                  "type": "string"
+                },
+                "total": {
+                  "type": "number"
+                },
+                "repos": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              },
+              "required": [
+                "ok",
+                "repos"
+              ]
+            }
+          },
+          "sideEffects": "read",
+          "riskLevel": "low",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          },
+          "idempotent": true
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.devopsRunGit",
+        "description": "Run git command by projectId/projectPath for project-level operations.",
+        "script": "mywork-devops-tools",
+        "handler": "runGit",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "projectId": {
+                  "type": "string"
+                },
+                "projectPath": {
+                  "type": "string"
+                },
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "status",
+                    "fetch",
+                    "pull",
+                    "checkout",
+                    "push",
+                    "branches",
+                    "merge",
+                    "worktrees",
+                    "remove-worktree",
+                    "prune-worktrees"
+                  ]
+                },
+                "branch": {
+                  "type": "string"
+                },
+                "targetBranch": {
+                  "type": "string"
+                },
+                "useWorktree": {
+                  "type": "boolean"
+                },
+                "worktreePath": {
+                  "type": "string"
+                },
+                "deleteBranch": {
+                  "type": "boolean"
+                },
+                "remote": {
+                  "type": "string"
+                },
+                "pullBeforeMerge": {
+                  "type": "boolean"
+                },
+                "timeoutMs": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "action"
+              ],
+              "additionalProperties": false
+            },
+            "template": {
+              "projectId": "proj_xxx",
+              "action": "status",
+              "remote": "origin",
+              "timeoutMs": 60000
+            },
+            "examples": [
+              {
+                "title": "git status",
+                "input": {
+                  "projectId": "proj_xxx",
+                  "action": "status"
+                }
+              },
+              {
+                "title": "merge feature into develop",
+                "input": {
+                  "projectId": "proj_xxx",
+                  "action": "merge",
+                  "branch": "feature/demo",
+                  "targetBranch": "develop",
+                  "useWorktree": true,
+                  "remote": "origin",
+                  "pullBeforeMerge": true
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "action": {
+                  "type": "string"
+                },
+                "branch": {
+                  "type": "string"
+                },
+                "targetBranch": {
+                  "type": "string"
+                },
+                "currentBranch": {
+                  "type": "string"
+                },
+                "projectId": {
+                  "type": "string"
+                },
+                "projectPath": {
+                  "type": "string"
+                },
+                "executionPath": {
+                  "type": "string"
+                },
+                "stdout": {
+                  "type": "string"
+                },
+                "stderr": {
+                  "type": "string"
+                },
+                "usedWorktree": {
+                  "type": "boolean"
+                },
+                "worktreePath": {
+                  "type": "string"
+                },
+                "worktreeBranch": {
+                  "type": "string"
+                },
+                "worktreeCreated": {
+                  "type": "boolean"
+                },
+                "worktreeReused": {
+                  "type": "boolean"
+                },
+                "deleteBranch": {
+                  "type": "boolean"
+                },
+                "branchDeleted": {
+                  "type": "boolean"
+                },
+                "branchDeleteError": {
+                  "type": "string"
+                },
+                "removedWorktreePath": {
+                  "type": "string"
+                },
+                "removedWorktreeBranch": {
+                  "type": "string"
+                },
+                "branches": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "worktrees": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string"
+                      },
+                      "head": {
+                        "type": "string"
+                      },
+                      "branch": {
+                        "type": "string"
+                      },
+                      "detached": {
+                        "type": "boolean"
+                      },
+                      "isMainWorktree": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "head",
+                      "branch",
+                      "detached",
+                      "isMainWorktree"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "ok",
+                "action"
+              ]
+            }
+          },
+          "sideEffects": "external",
+          "riskLevel": "medium",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "NOT_FOUND",
+          "EXECUTION_FAILED",
+          "TIMEOUT"
+        ]
+      },
+      {
+        "name": "mywork.devopsListJenkinsTargets",
+        "description": "List Jenkins deployment targets for UI and AI selection.",
+        "script": "mywork-devops-tools",
+        "handler": "listJenkinsTargets",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            },
+            "template": {
+              "query": ""
+            },
+            "examples": [
+              {
+                "title": "list jenkins targets",
+                "input": {}
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "total": {
+                  "type": "number"
+                },
+                "targets": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              },
+              "required": [
+                "ok",
+                "targets"
+              ]
+            }
+          },
+          "sideEffects": "read",
+          "riskLevel": "low",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          },
+          "idempotent": true
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.devopsSaveJenkinsTarget",
+        "description": "Create or update one Jenkins target (template-driven session binding).",
+        "script": "mywork-devops-tools",
+        "handler": "saveJenkinsTarget",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "sessionTemplateId": {
+                  "type": "string"
+                },
+                "defaultJobName": {
+                  "type": "string"
+                },
+                "notes": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "sessionTemplateId"
+              ],
+              "additionalProperties": false
+            },
+            "template": {
+              "name": "prod-jenkins",
+              "sessionTemplateId": "default",
+              "defaultJobName": "billing/release"
+            },
+            "examples": [
+              {
+                "title": "save jenkins target",
+                "input": {
+                  "name": "prod-jenkins",
+                  "sessionTemplateId": "default"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "target": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "ok",
+                "target"
+              ]
+            }
+          },
+          "sideEffects": "write",
+          "riskLevel": "medium",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.devopsDeleteJenkinsTarget",
+        "description": "Delete one Jenkins target by targetId.",
+        "script": "mywork-devops-tools",
+        "handler": "deleteJenkinsTarget",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "targetId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "targetId"
+              ],
+              "additionalProperties": false
+            },
+            "template": {
+              "targetId": "jenkins_xxx"
+            },
+            "examples": [
+              {
+                "title": "delete jenkins target",
+                "input": {
+                  "targetId": "jenkins_xxx"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "targetId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ok",
+                "targetId"
+              ]
+            }
+          },
+          "sideEffects": "write",
+          "riskLevel": "medium",
+          "requiresConfirmation": true,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "NOT_FOUND",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.devopsTriggerDeployProfile",
+        "description": "Trigger Jenkins deployment from one saved deploy profile.",
+        "script": "mywork-devops-tools",
+        "handler": "triggerDeployProfile",
+        "io": {
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          },
+          "sideEffects": "external",
+          "riskLevel": "high",
+          "requiresConfirmation": true,
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "profileId": {
+                  "type": "string"
+                },
+                "parameterValues": {
+                  "type": "object"
+                },
+                "targetId": {
+                  "type": "string"
+                },
+                "baseUrl": {
+                  "type": "string"
+                },
+                "sessionTemplateId": {
+                  "type": "string"
+                },
+                "jobName": {
+                  "type": "string"
+                },
+                "jenkinsAccountId": {
+                  "type": "string"
+                },
+                "timeoutMs": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "profileId"
+              ],
+              "additionalProperties": false
+            },
+            "template": {
+              "profileId": "deploy_xxx",
+              "timeoutMs": 45000
+            },
+            "examples": [
+              {
+                "title": "trigger deploy profile",
+                "input": {
+                  "profileId": "deploy_xxx"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "profileId": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "number"
+                },
+                "queueLocation": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ok",
+                "profileId",
+                "status"
+              ]
+            }
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "NOT_FOUND",
+          "EXECUTION_FAILED",
+          "TIMEOUT"
+        ]
+      },
+      {
+        "name": "mywork.devopsTriggerJenkinsBuild",
+        "description": "Trigger Jenkins deployment job with optional build parameters (template-driven session auth).",
+        "script": "mywork-devops-tools",
+        "handler": "triggerJenkinsBuild",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "targetId": {
+                  "type": "string"
+                },
+                "sessionTemplateId": {
+                  "type": "string"
+                },
+                "baseUrl": {
+                  "type": "string"
+                },
+                "jobName": {
+                  "type": "string"
+                },
+                "params": {
+                  "type": "object"
+                },
+                "timeoutMs": {
+                  "type": "number"
+                },
+                "crumbPath": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            },
+            "template": {
+              "targetId": "jenkins_xxx",
+              "sessionTemplateId": "default",
+              "jobName": "billing/release",
+              "params": {
+                "env": "prod",
+                "version": "1.2.3"
+              },
+              "timeoutMs": 45000
+            },
+            "examples": [
+              {
+                "title": "trigger jenkins build",
+                "input": {
+                  "targetId": "jenkins_xxx",
+                  "jobName": "billing/release",
+                  "params": {
+                    "env": "prod"
+                  }
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "status": {
+                  "type": "number"
+                },
+                "queueLocation": {
+                  "type": "string"
+                },
+                "triggeredAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ok",
+                "status"
+              ]
+            }
+          },
+          "sideEffects": "external",
+          "riskLevel": "high",
+          "requiresConfirmation": true,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "NOT_FOUND",
+          "EXECUTION_FAILED",
+          "TIMEOUT"
+        ]
+      },
+      {
+        "name": "mywork.devopsDescribeJenkinsJob",
+        "description": "Describe Jenkins job metadata and parameter definitions (template-driven session auth).",
+        "script": "mywork-devops-tools",
+        "handler": "describeJenkinsJob",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "targetId": {
+                  "type": "string"
+                },
+                "sessionTemplateId": {
+                  "type": "string"
+                },
+                "baseUrl": {
+                  "type": "string"
+                },
+                "jobName": {
+                  "type": "string"
+                },
+                "jenkinsAccountId": {
+                  "type": "string"
+                },
+                "timeoutMs": {
+                  "type": "number"
+                },
+                "tree": {
+                  "type": "string"
+                },
+                "includeRaw": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            },
+            "template": {
+              "targetId": "jenkins_xxx",
+              "sessionTemplateId": "default",
+              "jobName": "billing/release",
+              "timeoutMs": 45000
+            },
+            "examples": [
+              {
+                "title": "describe jenkins job params",
+                "input": {
+                  "targetId": "jenkins_xxx",
+                  "jobName": "billing/release"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "jobName": {
+                  "type": "string"
+                },
+                "parameterCount": {
+                  "type": "number"
+                },
+                "parameters": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "job": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "ok",
+                "parameterCount",
+                "parameters"
+              ]
+            }
+          },
+          "sideEffects": "read",
+          "riskLevel": "low",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          },
+          "idempotent": true
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "NOT_FOUND",
+          "EXECUTION_FAILED",
+          "TIMEOUT"
+        ]
+      },
+      {
+        "name": "mywork.devopsGetJenkinsBuild",
+        "description": "Query Jenkins build details with selector like lastBuild/lastSuccessfulBuild (template-driven session auth).",
+        "script": "mywork-devops-tools",
+        "handler": "getJenkinsBuild",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "targetId": {
+                  "type": "string"
+                },
+                "sessionTemplateId": {
+                  "type": "string"
+                },
+                "baseUrl": {
+                  "type": "string"
+                },
+                "jobName": {
+                  "type": "string"
+                },
+                "jenkinsAccountId": {
+                  "type": "string"
+                },
+                "buildSelector": {
+                  "type": "string"
+                },
+                "timeoutMs": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": false
+            },
+            "template": {
+              "targetId": "jenkins_xxx",
+              "sessionTemplateId": "default",
+              "jobName": "billing/release",
+              "buildSelector": "lastBuild",
+              "timeoutMs": 45000
+            },
+            "examples": [
+              {
+                "title": "query jenkins build",
+                "input": {
+                  "targetId": "jenkins_xxx",
+                  "jobName": "billing/release",
+                  "buildSelector": "lastSuccessfulBuild"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "jobName": {
+                  "type": "string"
+                },
+                "buildSelector": {
+                  "type": "string"
+                },
+                "build": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "ok",
+                "build"
+              ]
+            }
+          },
+          "sideEffects": "read",
+          "riskLevel": "low",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          },
+          "idempotent": true
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "NOT_FOUND",
+          "EXECUTION_FAILED",
+          "TIMEOUT"
+        ]
+      },
+      {
+        "name": "mywork.devopsGetJenkinsBuildProgress",
+        "description": "Track Jenkins queue/build progress and console output for one triggered deployment.",
+        "script": "mywork-devops-tools",
+        "handler": "getJenkinsBuildProgress",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "targetId": {
+                  "type": "string"
+                },
+                "sessionTemplateId": {
+                  "type": "string"
+                },
+                "baseUrl": {
+                  "type": "string"
+                },
+                "jobName": {
+                  "type": "string"
+                },
+                "jenkinsAccountId": {
+                  "type": "string"
+                },
+                "queueLocation": {
+                  "type": "string"
+                },
+                "buildUrl": {
+                  "type": "string"
+                },
+                "buildNumber": {
+                  "type": "number"
+                },
+                "includeConsole": {
+                  "type": "boolean"
+                },
+                "maxConsoleChars": {
+                  "type": "number"
+                },
+                "timeoutMs": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "jobName"
+              ],
+              "additionalProperties": false
+            },
+            "template": {
+              "targetId": "jenkins_xxx",
+              "sessionTemplateId": "default",
+              "jobName": "billing/release",
+              "queueLocation": "http://jenkins/queue/item/123/",
+              "includeConsole": true,
+              "maxConsoleChars": 12000,
+              "timeoutMs": 45000
+            },
+            "examples": [
+              {
+                "title": "track jenkins build progress",
+                "input": {
+                  "targetId": "jenkins_xxx",
+                  "jobName": "billing/release",
+                  "queueLocation": "http://jenkins/queue/item/123/"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "phase": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "queue": {
+                  "type": "object"
+                },
+                "build": {
+                  "type": "object"
+                },
+                "console": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "ok",
+                "phase",
+                "status"
+              ]
+            }
+          },
+          "sideEffects": "read",
+          "riskLevel": "low",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          },
+          "idempotent": true
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "NOT_FOUND",
+          "EXECUTION_FAILED",
+          "TIMEOUT"
+        ]
+      },
+      {
+        "name": "mywork.devopsImportDevSettings",
+        "description": "Import app dev settings (workspace/requirements/Jenkins) into sessionContext DevOps hub.",
+        "script": "mywork-devops-tools",
+        "handler": "importDevSettings",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "devSettings": {
+                  "type": "object"
+                },
+                "workspacePath": {
+                  "type": "string"
+                },
+                "devSettingsPath": {
+                  "type": "string"
+                },
+                "importGitlabConfig": {
+                  "type": "boolean"
+                },
+                "scanWorkspace": {
+                  "type": "boolean"
+                },
+                "maxDepth": {
+                  "type": "number"
+                },
+                "maxRepos": {
+                  "type": "number"
+                },
+                "jenkinsName": {
+                  "type": "string"
+                },
+                "sessionTemplateId": {
+                  "type": "string"
+                },
+                "defaultJobName": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            },
+            "template": {
+              "importGitlabConfig": true,
+              "scanWorkspace": true,
+              "sessionTemplateId": "default",
+              "maxDepth": 3,
+              "maxRepos": 300
+            },
+            "examples": [
+              {
+                "title": "import from dev settings payload",
+                "input": {
+                  "importGitlabConfig": true,
+                  "scanWorkspace": true
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "workspace": {
+                  "type": "string"
+                },
+                "requirementsRoot": {
+                  "type": "string"
+                },
+                "importedProjects": {
+                  "type": "number"
+                },
+                "updatedProjects": {
+                  "type": "number"
+                },
+                "importedJenkinsTargets": {
+                  "type": "number"
+                },
+                "updatedJenkinsTargets": {
+                  "type": "number"
+                },
+                "scannedRepoCount": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "ok"
+              ]
+            }
+          },
+          "sideEffects": "write",
+          "riskLevel": "medium",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "NOT_FOUND",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.devopsSaveDeployProfile",
+        "description": "Create or update one Jenkins deploy profile with saved parameters.",
+        "script": "mywork-devops-tools",
+        "handler": "saveDeployProfile",
+        "io": {
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          },
+          "sideEffects": "write",
+          "riskLevel": "medium",
+          "requiresConfirmation": false,
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "projectId": {
+                  "type": "string"
+                },
+                "jenkinsTargetId": {
+                  "type": "string"
+                },
+                "jenkinsAccountId": {
+                  "type": "string"
+                },
+                "sessionTemplateId": {
+                  "type": "string"
+                },
+                "baseUrl": {
+                  "type": "string"
+                },
+                "jobUrl": {
+                  "type": "string"
+                },
+                "jobName": {
+                  "type": "string"
+                },
+                "paramMode": {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "quick",
+                    "job"
+                  ]
+                },
+                "parameterDefinitions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "parameterValues": {
+                  "type": "object"
+                },
+                "artifactDownload": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "jenkinsArchive",
+                        "jenkinsPathFile"
+                      ]
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "off",
+                        "manual",
+                        "auto"
+                      ]
+                    },
+                    "outputDir": {
+                      "type": "string"
+                    },
+                    "pathTemplate": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "timeoutMs": {
+                  "type": "number"
+                },
+                "buildSelector": {
+                  "type": "string"
+                },
+                "notes": {
+                  "type": "string"
+                },
+                "setAsProjectDefault": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "name",
+                "jobName"
+              ],
+              "additionalProperties": false
+            },
+            "template": {
+              "name": "VKE SIT3 Admin",
+              "projectId": "proj_xxx",
+              "jenkinsTargetId": "jenkins_xxx",
+              "jenkinsAccountId": "jacc_xxx",
+              "jobName": "Frontend/demo-admin-portal",
+              "paramMode": "job",
+              "artifactDownload": {
+                "type": "jenkinsPathFile",
+                "mode": "manual",
+                "pathTemplate": "{buildUrl}execution/node/3/ws/dist-pre.tar.gz"
+              },
+              "parameterValues": {
+                "ENV_PROFILE": "sit3"
+              },
+              "setAsProjectDefault": true
+            },
+            "examples": [
+              {
+                "title": "save deploy profile",
+                "input": {
+                  "name": "VKE SIT3 Admin",
+                  "jenkinsTargetId": "jenkins_xxx",
+                  "jobName": "Frontend/demo-admin-portal",
+                  "artifactDownload": {
+                    "type": "jenkinsPathFile",
+                    "mode": "manual",
+                    "pathTemplate": "{buildUrl}execution/node/3/ws/dist-pre.tar.gz"
+                  }
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "profile": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "ok",
+                "profile"
+              ]
+            }
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "NOT_FOUND",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.devopsDeleteDeployProfile",
+        "description": "Delete one saved Jenkins deploy profile.",
+        "script": "mywork-devops-tools",
+        "handler": "deleteDeployProfile",
+        "io": {
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          },
+          "sideEffects": "write",
+          "riskLevel": "medium",
+          "requiresConfirmation": true,
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "profileId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "profileId"
+              ],
+              "additionalProperties": false
+            },
+            "template": {
+              "profileId": "deploy_xxx"
+            },
+            "examples": [
+              {
+                "title": "delete deploy profile",
+                "input": {
+                  "profileId": "deploy_xxx"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "profileId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ok",
+                "profileId"
+              ]
+            }
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "NOT_FOUND",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "mywork.devopsSyncDeployProfileParams",
+        "description": "Refresh one saved deploy profile from Jenkins job parameter definitions.",
+        "script": "mywork-devops-tools",
+        "handler": "syncDeployProfileParams",
+        "io": {
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          },
+          "sideEffects": "read",
+          "riskLevel": "low",
+          "requiresConfirmation": false,
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "profileId": {
+                  "type": "string"
+                },
+                "targetId": {
+                  "type": "string"
+                },
+                "baseUrl": {
+                  "type": "string"
+                },
+                "sessionTemplateId": {
+                  "type": "string"
+                },
+                "jobName": {
+                  "type": "string"
+                },
+                "jenkinsAccountId": {
+                  "type": "string"
+                },
+                "parameterValues": {
+                  "type": "object"
+                },
+                "timeoutMs": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "profileId"
+              ],
+              "additionalProperties": false
+            },
+            "template": {
+              "profileId": "deploy_xxx",
+              "timeoutMs": 45000
+            },
+            "examples": [
+              {
+                "title": "sync deploy profile params",
+                "input": {
+                  "profileId": "deploy_xxx"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "profileId": {
+                  "type": "string"
+                },
+                "parameterCount": {
+                  "type": "number"
+                },
+                "invalidatedParameters": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "profile": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "ok",
+                "profileId",
+                "parameterCount",
+                "profile"
+              ]
+            }
+          },
+          "idempotent": true
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "NOT_FOUND",
+          "EXECUTION_FAILED",
+          "TIMEOUT"
+        ]
+      }
+    ]
+  }
+}

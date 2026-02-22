@@ -1,0 +1,1297 @@
+{
+  "pluginId": "mywork",
+  "summary": "Manage reusable browser auth sessions and personalized Chromium context templates for plugin-to-plugin reuse.",
+  "capabilities": [
+    {
+      "capabilityId": "mywork.listProfiles",
+      "title": "Listprofiles",
+      "summary": "List available session profiles for reuse.",
+      "userIntents": [
+        "Listprofiles"
+      ],
+      "requiredParams": [],
+      "optionalParams": [
+        {
+          "name": "withStateStats",
+          "type": "boolean"
+        }
+      ],
+      "guardrails": [],
+      "mcpCalls": [
+        {
+          "tool": "mywork.listProfiles",
+          "argumentsTemplate": {
+            "withStateStats": true
+          },
+          "purpose": "List available session profiles for reuse."
+        }
+      ]
+    },
+    {
+      "capabilityId": "mywork.listTemplates",
+      "title": "Listtemplates",
+      "summary": "List available context templates for selection.",
+      "userIntents": [
+        "Listtemplates"
+      ],
+      "requiredParams": [],
+      "optionalParams": [],
+      "guardrails": [],
+      "mcpCalls": [
+        {
+          "tool": "mywork.listTemplates",
+          "argumentsTemplate": {},
+          "purpose": "List available context templates for selection."
+        }
+      ]
+    },
+    {
+      "capabilityId": "mywork.getTemplate",
+      "title": "Gettemplate",
+      "summary": "Get one context template by templateId.",
+      "userIntents": [
+        "Gettemplate"
+      ],
+      "requiredParams": [
+        {
+          "name": "templateId",
+          "type": "string"
+        }
+      ],
+      "optionalParams": [],
+      "guardrails": [],
+      "mcpCalls": [
+        {
+          "tool": "mywork.getTemplate",
+          "argumentsTemplate": {
+            "templateId": "default"
+          },
+          "purpose": "Get one context template by templateId."
+        }
+      ]
+    },
+    {
+      "capabilityId": "mywork.previewTemplate",
+      "title": "Previewtemplate",
+      "summary": "Open a visible Chromium window for template preview and quick login validation.",
+      "userIntents": [
+        "Previewtemplate"
+      ],
+      "requiredParams": [
+        {
+          "name": "templateId",
+          "type": "string"
+        }
+      ],
+      "optionalParams": [
+        {
+          "name": "profileId",
+          "type": "string"
+        },
+        {
+          "name": "targetUrl",
+          "type": "string"
+        },
+        {
+          "name": "timeoutMs",
+          "type": "number"
+        }
+      ],
+      "guardrails": [],
+      "mcpCalls": [
+        {
+          "tool": "mywork.previewTemplate",
+          "argumentsTemplate": {
+            "templateId": "default",
+            "profileId": "workspace-sso",
+            "targetUrl": "https://confluence.example.com",
+            "timeoutMs": 30000
+          },
+          "purpose": "Open a visible Chromium window for template preview and quick login validation."
+        }
+      ]
+    },
+    {
+      "capabilityId": "mywork.beginLogin",
+      "title": "Beginlogin",
+      "summary": "Open manual login window for a profile and return loginSessionId.",
+      "userIntents": [
+        "Beginlogin"
+      ],
+      "requiredParams": [
+        {
+          "name": "profileId",
+          "type": "string"
+        }
+      ],
+      "optionalParams": [
+        {
+          "name": "templateId",
+          "type": "string"
+        },
+        {
+          "name": "loginUrl",
+          "type": "string"
+        }
+      ],
+      "guardrails": [],
+      "mcpCalls": [
+        {
+          "tool": "mywork.beginLogin",
+          "argumentsTemplate": {
+            "profileId": "workspace-sso",
+            "templateId": "default",
+            "loginUrl": "https://sso.example.com/login"
+          },
+          "purpose": "Open manual login window for a profile and return loginSessionId."
+        }
+      ]
+    },
+    {
+      "capabilityId": "mywork.captureState",
+      "title": "Capturestate",
+      "summary": "Persist storageState from active manual login session.",
+      "userIntents": [
+        "Capturestate"
+      ],
+      "requiredParams": [],
+      "optionalParams": [
+        {
+          "name": "loginSessionId",
+          "type": "string"
+        },
+        {
+          "name": "profileId",
+          "type": "string"
+        },
+        {
+          "name": "closeAfterCapture",
+          "type": "boolean"
+        }
+      ],
+      "guardrails": [],
+      "mcpCalls": [
+        {
+          "tool": "mywork.captureState",
+          "argumentsTemplate": {
+            "loginSessionId": "login_abcd1234",
+            "closeAfterCapture": false
+          },
+          "purpose": "Persist storageState from active manual login session."
+        }
+      ]
+    },
+    {
+      "capabilityId": "mywork.rehydrate",
+      "title": "Rehydrate",
+      "summary": "Rehydrate a browser context from saved state and verify target page login state.",
+      "userIntents": [
+        "Rehydrate"
+      ],
+      "requiredParams": [
+        {
+          "name": "profileId",
+          "type": "string"
+        }
+      ],
+      "optionalParams": [
+        {
+          "name": "templateId",
+          "type": "string"
+        },
+        {
+          "name": "targetUrl",
+          "type": "string"
+        },
+        {
+          "name": "headless",
+          "type": "boolean"
+        },
+        {
+          "name": "captureScreenshot",
+          "type": "boolean"
+        },
+        {
+          "name": "verify",
+          "type": "object"
+        }
+      ],
+      "guardrails": [],
+      "mcpCalls": [
+        {
+          "tool": "mywork.rehydrate",
+          "argumentsTemplate": {
+            "profileId": "workspace-sso",
+            "templateId": "default",
+            "targetUrl": "https://confluence.example.com",
+            "headless": true,
+            "captureScreenshot": false,
+            "verify": {
+              "urlIncludes": "confluence.example.com",
+              "selector": ".user-avatar"
+            }
+          },
+          "purpose": "Rehydrate a browser context from saved state and verify target page login state."
+        }
+      ]
+    },
+    {
+      "capabilityId": "mywork.transferListProfiles",
+      "title": "Transferlistprofiles",
+      "summary": "List available Transfer profiles.",
+      "userIntents": [
+        "Transferlistprofiles"
+      ],
+      "requiredParams": [],
+      "optionalParams": [],
+      "guardrails": [],
+      "mcpCalls": [
+        {
+          "tool": "mywork.transferListProfiles",
+          "argumentsTemplate": {},
+          "purpose": "List available Transfer profiles."
+        }
+      ]
+    },
+    {
+      "capabilityId": "mywork.transferSaveProfile",
+      "title": "Transfersaveprofile",
+      "summary": "Create or update one Transfer profile.",
+      "userIntents": [
+        "Transfersaveprofile"
+      ],
+      "requiredParams": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "host",
+          "type": "string"
+        },
+        {
+          "name": "username",
+          "type": "string"
+        }
+      ],
+      "optionalParams": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "port",
+          "type": "number"
+        },
+        {
+          "name": "password",
+          "type": "string"
+        },
+        {
+          "name": "rememberPassword",
+          "type": "boolean"
+        },
+        {
+          "name": "proxy",
+          "type": "object"
+        },
+        {
+          "name": "timeoutMs",
+          "type": "number"
+        },
+        {
+          "name": "overwrite",
+          "type": "boolean"
+        },
+        {
+          "name": "writeMd5Txt",
+          "type": "boolean"
+        },
+        {
+          "name": "downloadRemotePaths",
+          "type": "array"
+        },
+        {
+          "name": "downloadLocalDir",
+          "type": "string"
+        },
+        {
+          "name": "downloadLocalFileName",
+          "type": "string"
+        },
+        {
+          "name": "uploadLocalPaths",
+          "type": "array"
+        },
+        {
+          "name": "uploadRemoteDir",
+          "type": "string"
+        },
+        {
+          "name": "uploadRemotePaths",
+          "type": "array"
+        },
+        {
+          "name": "confluenceBaseUrl",
+          "type": "string"
+        },
+        {
+          "name": "confluencePageId",
+          "type": "string"
+        },
+        {
+          "name": "confluenceUploadUrl",
+          "type": "string"
+        },
+        {
+          "name": "confluencePathPrefix",
+          "type": "string"
+        },
+        {
+          "name": "confluenceTemplateId",
+          "type": "string"
+        },
+        {
+          "name": "confluenceTargetDir",
+          "type": "string"
+        },
+        {
+          "name": "confluenceComment",
+          "type": "string"
+        },
+        {
+          "name": "confluenceMinorEdit",
+          "type": "boolean"
+        },
+        {
+          "name": "notes",
+          "type": "string"
+        }
+      ],
+      "guardrails": [],
+      "mcpCalls": [
+        {
+          "tool": "mywork.transferSaveProfile",
+          "argumentsTemplate": {
+            "name": "prod-sftp",
+            "host": "11.112.0.16",
+            "port": 22,
+            "username": "appuser",
+            "downloadRemotePaths": [
+              "/tmp/report.zip"
+            ],
+            "downloadLocalDir": "artifacts"
+          },
+          "purpose": "Create or update one Transfer profile."
+        }
+      ]
+    },
+    {
+      "capabilityId": "mywork.transferDeleteProfile",
+      "title": "Transferdeleteprofile",
+      "summary": "Delete one Transfer profile by profileId.",
+      "userIntents": [
+        "Transferdeleteprofile"
+      ],
+      "requiredParams": [
+        {
+          "name": "profileId",
+          "type": "string"
+        }
+      ],
+      "optionalParams": [],
+      "guardrails": [],
+      "mcpCalls": [
+        {
+          "tool": "mywork.transferDeleteProfile",
+          "argumentsTemplate": {
+            "profileId": "prod-sftp"
+          },
+          "purpose": "Delete one Transfer profile by profileId."
+        }
+      ]
+    },
+    {
+      "capabilityId": "mywork.transferImportLegacyProfiles",
+      "title": "Transferimportlegacyprofiles",
+      "summary": "Import legacy Transfer profiles from old MyWork legacy data.",
+      "userIntents": [
+        "Transferimportlegacyprofiles"
+      ],
+      "requiredParams": [],
+      "optionalParams": [
+        {
+          "name": "legacyPath",
+          "type": "string"
+        },
+        {
+          "name": "skipExistingByName",
+          "type": "boolean"
+        }
+      ],
+      "guardrails": [],
+      "mcpCalls": [
+        {
+          "tool": "mywork.transferImportLegacyProfiles",
+          "argumentsTemplate": {
+            "skipExistingByName": true
+          },
+          "purpose": "Import legacy Transfer profiles from old MyWork legacy data."
+        }
+      ]
+    },
+    {
+      "capabilityId": "mywork.transferListLocalEntries",
+      "title": "Transferlistlocalentries",
+      "summary": "List local files/directories for Transfer upload selection.",
+      "userIntents": [
+        "Transferlistlocalentries"
+      ],
+      "requiredParams": [
+        {
+          "name": "dirPath",
+          "type": "string"
+        }
+      ],
+      "optionalParams": [
+        {
+          "name": "recursive",
+          "type": "boolean"
+        },
+        {
+          "name": "includeHidden",
+          "type": "boolean"
+        },
+        {
+          "name": "includeDirectories",
+          "type": "boolean"
+        },
+        {
+          "name": "maxEntries",
+          "type": "number"
+        }
+      ],
+      "guardrails": [],
+      "mcpCalls": [
+        {
+          "tool": "mywork.transferListLocalEntries",
+          "argumentsTemplate": {
+            "dirPath": "/path/to/Downloads",
+            "recursive": true,
+            "maxEntries": 800
+          },
+          "purpose": "List local files/directories for Transfer upload selection."
+        }
+      ]
+    },
+    {
+      "capabilityId": "mywork.transferDownloadFiles",
+      "title": "Transferdownloadfiles",
+      "summary": "Download one or more files over SFTP by profile or direct parameters.",
+      "userIntents": [
+        "Transferdownloadfiles"
+      ],
+      "requiredParams": [],
+      "optionalParams": [
+        {
+          "name": "profileId",
+          "type": "string"
+        },
+        {
+          "name": "host",
+          "type": "string"
+        },
+        {
+          "name": "port",
+          "type": "number"
+        },
+        {
+          "name": "username",
+          "type": "string"
+        },
+        {
+          "name": "password",
+          "type": "string"
+        },
+        {
+          "name": "privateKey",
+          "type": "string"
+        },
+        {
+          "name": "privateKeyPath",
+          "type": "string"
+        },
+        {
+          "name": "remotePaths",
+          "type": "array"
+        },
+        {
+          "name": "remotePath",
+          "type": "string"
+        },
+        {
+          "name": "localDir",
+          "type": "string"
+        },
+        {
+          "name": "localFileName",
+          "type": "string"
+        },
+        {
+          "name": "timeoutMs",
+          "type": "number"
+        },
+        {
+          "name": "overwrite",
+          "type": "boolean"
+        },
+        {
+          "name": "writeMd5Txt",
+          "type": "boolean"
+        }
+      ],
+      "guardrails": [],
+      "mcpCalls": [
+        {
+          "tool": "mywork.transferDownloadFiles",
+          "argumentsTemplate": {
+            "profileId": "prod-sftp",
+            "remotePaths": [
+              "/tmp/report.zip"
+            ],
+            "localDir": "artifacts",
+            "writeMd5Txt": true
+          },
+          "purpose": "Download one or more files over SFTP by profile or direct parameters."
+        }
+      ]
+    },
+    {
+      "capabilityId": "mywork.transferUploadFiles",
+      "title": "Transferuploadfiles",
+      "summary": "Upload one or more local files over SFTP by profile or direct parameters.",
+      "userIntents": [
+        "Transferuploadfiles"
+      ],
+      "requiredParams": [],
+      "optionalParams": [
+        {
+          "name": "profileId",
+          "type": "string"
+        },
+        {
+          "name": "host",
+          "type": "string"
+        },
+        {
+          "name": "port",
+          "type": "number"
+        },
+        {
+          "name": "username",
+          "type": "string"
+        },
+        {
+          "name": "password",
+          "type": "string"
+        },
+        {
+          "name": "privateKey",
+          "type": "string"
+        },
+        {
+          "name": "privateKeyPath",
+          "type": "string"
+        },
+        {
+          "name": "localPaths",
+          "type": "array"
+        },
+        {
+          "name": "localPath",
+          "type": "string"
+        },
+        {
+          "name": "remoteDir",
+          "type": "string"
+        },
+        {
+          "name": "remotePaths",
+          "type": "array"
+        },
+        {
+          "name": "remotePath",
+          "type": "string"
+        },
+        {
+          "name": "timeoutMs",
+          "type": "number"
+        },
+        {
+          "name": "overwrite",
+          "type": "boolean"
+        }
+      ],
+      "guardrails": [],
+      "mcpCalls": [
+        {
+          "tool": "mywork.transferUploadFiles",
+          "argumentsTemplate": {
+            "profileId": "prod-sftp",
+            "localPaths": [
+              "/path/to/Downloads/report.zip"
+            ],
+            "remoteDir": "/tmp/uploads"
+          },
+          "purpose": "Upload one or more local files over SFTP by profile or direct parameters."
+        }
+      ]
+    },
+    {
+      "capabilityId": "mywork.transferUploadToConfluence",
+      "title": "Transferuploadtoconfluence",
+      "summary": "Upload local files to Confluence attachments with template-driven session authentication state.",
+      "userIntents": [
+        "Transferuploadtoconfluence"
+      ],
+      "requiredParams": [
+        {
+          "name": "templateId",
+          "type": "string"
+        }
+      ],
+      "optionalParams": [
+        {
+          "name": "templateId",
+          "type": "string"
+        },
+        {
+          "name": "localPaths",
+          "type": "array"
+        },
+        {
+          "name": "localPath",
+          "type": "string"
+        },
+        {
+          "name": "uploadUrl",
+          "type": "string"
+        },
+        {
+          "name": "baseUrl",
+          "type": "string"
+        },
+        {
+          "name": "pageId",
+          "type": "string"
+        },
+        {
+          "name": "pathPrefix",
+          "type": "string"
+        },
+        {
+          "name": "targetDir",
+          "type": "string"
+        },
+        {
+          "name": "comment",
+          "type": "string"
+        },
+        {
+          "name": "minorEdit",
+          "type": "boolean"
+        },
+        {
+          "name": "timeoutMs",
+          "type": "number"
+        },
+        {
+          "name": "sessionHubStorePath",
+          "type": "string"
+        }
+      ],
+      "guardrails": [],
+      "mcpCalls": [
+        {
+          "tool": "mywork.transferUploadToConfluence",
+          "argumentsTemplate": {
+            "templateId": "default",
+            "localPaths": [
+              "/path/to/Downloads/report.zip"
+            ],
+            "baseUrl": "https://confluence.example.com",
+            "pageId": "123456"
+          },
+          "purpose": "Upload local files to Confluence attachments with template-driven session authentication state."
+        }
+      ]
+    },
+    {
+      "capabilityId": "mywork.devopsListProjects",
+      "title": "Devopslistprojects",
+      "summary": "List DevOps project context entries for AI routing.",
+      "userIntents": [
+        "Devopslistprojects"
+      ],
+      "requiredParams": [],
+      "optionalParams": [
+        {
+          "name": "query",
+          "type": "string"
+        },
+        {
+          "name": "limit",
+          "type": "number"
+        }
+      ],
+      "guardrails": [],
+      "mcpCalls": [
+        {
+          "tool": "mywork.devopsListProjects",
+          "argumentsTemplate": {
+            "query": "",
+            "limit": 200
+          },
+          "purpose": "List DevOps project context entries for AI routing."
+        }
+      ]
+    },
+    {
+      "capabilityId": "mywork.devopsSaveProject",
+      "title": "Devopssaveproject",
+      "summary": "Create or update one project context entry.",
+      "userIntents": [
+        "Devopssaveproject"
+      ],
+      "requiredParams": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "localPath",
+          "type": "string"
+        }
+      ],
+      "optionalParams": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "repoUrl",
+          "type": "string"
+        },
+        {
+          "name": "defaultBranch",
+          "type": "string"
+        },
+        {
+          "name": "keywords",
+          "type": "array"
+        },
+        {
+          "name": "jenkinsTargetId",
+          "type": "string"
+        },
+        {
+          "name": "notes",
+          "type": "string"
+        }
+      ],
+      "guardrails": [],
+      "mcpCalls": [
+        {
+          "tool": "mywork.devopsSaveProject",
+          "argumentsTemplate": {
+            "name": "billing-api",
+            "repoUrl": "https://git.example.com/team/billing-api.git",
+            "localPath": "/path/to/git/billing-api",
+            "defaultBranch": "main",
+            "keywords": [
+              "billing",
+              "payment",
+              "invoice"
+            ]
+          },
+          "purpose": "Create or update one project context entry."
+        }
+      ]
+    },
+    {
+      "capabilityId": "mywork.devopsDeleteProject",
+      "title": "Devopsdeleteproject",
+      "summary": "Delete one project context entry by projectId.",
+      "userIntents": [
+        "Devopsdeleteproject"
+      ],
+      "requiredParams": [
+        {
+          "name": "projectId",
+          "type": "string"
+        }
+      ],
+      "optionalParams": [],
+      "guardrails": [],
+      "mcpCalls": [
+        {
+          "tool": "mywork.devopsDeleteProject",
+          "argumentsTemplate": {
+            "projectId": "proj_xxx"
+          },
+          "purpose": "Delete one project context entry by projectId."
+        }
+      ]
+    },
+    {
+      "capabilityId": "mywork.devopsMatchProject",
+      "title": "Devopsmatchproject",
+      "summary": "Match best projects from context text for downstream git/deploy operations.",
+      "userIntents": [
+        "Devopsmatchproject"
+      ],
+      "requiredParams": [
+        {
+          "name": "context",
+          "type": "string"
+        }
+      ],
+      "optionalParams": [
+        {
+          "name": "topK",
+          "type": "number"
+        }
+      ],
+      "guardrails": [],
+      "mcpCalls": [
+        {
+          "tool": "mywork.devopsMatchProject",
+          "argumentsTemplate": {
+            "context": "billing 发布",
+            "topK": 3
+          },
+          "purpose": "Match best projects from context text for downstream git/deploy operations."
+        }
+      ]
+    },
+    {
+      "capabilityId": "mywork.devopsScanGitRepos",
+      "title": "Devopsscangitrepos",
+      "summary": "Scan workspace directory and list detected local git repositories.",
+      "userIntents": [
+        "Devopsscangitrepos"
+      ],
+      "requiredParams": [],
+      "optionalParams": [
+        {
+          "name": "workspacePath",
+          "type": "string"
+        },
+        {
+          "name": "maxDepth",
+          "type": "number"
+        },
+        {
+          "name": "maxRepos",
+          "type": "number"
+        }
+      ],
+      "guardrails": [],
+      "mcpCalls": [
+        {
+          "tool": "mywork.devopsScanGitRepos",
+          "argumentsTemplate": {
+            "workspacePath": "/path/to/gitproject",
+            "maxDepth": 2,
+            "maxRepos": 200
+          },
+          "purpose": "Scan workspace directory and list detected local git repositories."
+        }
+      ]
+    },
+    {
+      "capabilityId": "mywork.devopsRunGit",
+      "title": "Devopsrungit",
+      "summary": "Run git command by projectId/projectPath for project-level operations.",
+      "userIntents": [
+        "Devopsrungit"
+      ],
+      "requiredParams": [
+        {
+          "name": "action",
+          "type": "string"
+        }
+      ],
+      "optionalParams": [
+        {
+          "name": "projectId",
+          "type": "string"
+        },
+        {
+          "name": "projectPath",
+          "type": "string"
+        },
+        {
+          "name": "branch",
+          "type": "string"
+        },
+        {
+          "name": "remote",
+          "type": "string"
+        },
+        {
+          "name": "timeoutMs",
+          "type": "number"
+        }
+      ],
+      "guardrails": [],
+      "mcpCalls": [
+        {
+          "tool": "mywork.devopsRunGit",
+          "argumentsTemplate": {
+            "projectId": "proj_xxx",
+            "action": "status",
+            "remote": "origin",
+            "timeoutMs": 60000
+          },
+          "purpose": "Run git command by projectId/projectPath for project-level operations."
+        }
+      ]
+    },
+    {
+      "capabilityId": "mywork.devopsListJenkinsTargets",
+      "title": "Devopslistjenkinstargets",
+      "summary": "List Jenkins deployment targets for UI and AI selection.",
+      "userIntents": [
+        "Devopslistjenkinstargets"
+      ],
+      "requiredParams": [],
+      "optionalParams": [
+        {
+          "name": "query",
+          "type": "string"
+        }
+      ],
+      "guardrails": [],
+      "mcpCalls": [
+        {
+          "tool": "mywork.devopsListJenkinsTargets",
+          "argumentsTemplate": {
+            "query": ""
+          },
+          "purpose": "List Jenkins deployment targets for UI and AI selection."
+        }
+      ]
+    },
+    {
+      "capabilityId": "mywork.devopsSaveJenkinsTarget",
+      "title": "Devopssavejenkinstarget",
+      "summary": "Create or update one Jenkins target.",
+      "userIntents": [
+        "Devopssavejenkinstarget"
+      ],
+      "requiredParams": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "baseUrl",
+          "type": "string"
+        }
+      ],
+      "optionalParams": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "username",
+          "type": "string"
+        },
+        {
+          "name": "token",
+          "type": "string"
+        },
+        {
+          "name": "rememberAuth",
+          "type": "boolean"
+        },
+        {
+          "name": "defaultJobName",
+          "type": "string"
+        },
+        {
+          "name": "notes",
+          "type": "string"
+        }
+      ],
+      "guardrails": [],
+      "mcpCalls": [
+        {
+          "tool": "mywork.devopsSaveJenkinsTarget",
+          "argumentsTemplate": {
+            "name": "prod-jenkins",
+            "baseUrl": "https://jenkins.example.com",
+            "username": "deploy-bot",
+            "defaultJobName": "billing/release"
+          },
+          "purpose": "Create or update one Jenkins target."
+        }
+      ]
+    },
+    {
+      "capabilityId": "mywork.devopsDeleteJenkinsTarget",
+      "title": "Devopsdeletejenkinstarget",
+      "summary": "Delete one Jenkins target by targetId.",
+      "userIntents": [
+        "Devopsdeletejenkinstarget"
+      ],
+      "requiredParams": [
+        {
+          "name": "targetId",
+          "type": "string"
+        }
+      ],
+      "optionalParams": [],
+      "guardrails": [],
+      "mcpCalls": [
+        {
+          "tool": "mywork.devopsDeleteJenkinsTarget",
+          "argumentsTemplate": {
+            "targetId": "jenkins_xxx"
+          },
+          "purpose": "Delete one Jenkins target by targetId."
+        }
+      ]
+    },
+    {
+      "capabilityId": "mywork.devopsTriggerJenkinsBuild",
+      "title": "Devopstriggerjenkinsbuild",
+      "summary": "Trigger Jenkins deployment job with optional build parameters.",
+      "userIntents": [
+        "Devopstriggerjenkinsbuild"
+      ],
+      "requiredParams": [],
+      "optionalParams": [
+        {
+          "name": "targetId",
+          "type": "string"
+        },
+        {
+          "name": "baseUrl",
+          "type": "string"
+        },
+        {
+          "name": "username",
+          "type": "string"
+        },
+        {
+          "name": "token",
+          "type": "string"
+        },
+        {
+          "name": "jobName",
+          "type": "string"
+        },
+        {
+          "name": "params",
+          "type": "object"
+        },
+        {
+          "name": "timeoutMs",
+          "type": "number"
+        },
+        {
+          "name": "crumbPath",
+          "type": "string"
+        }
+      ],
+      "guardrails": [],
+      "mcpCalls": [
+        {
+          "tool": "mywork.devopsTriggerJenkinsBuild",
+          "argumentsTemplate": {
+            "targetId": "jenkins_xxx",
+            "jobName": "billing/release",
+            "params": {
+              "env": "prod",
+              "version": "1.2.3"
+            },
+            "timeoutMs": 45000
+          },
+          "purpose": "Trigger Jenkins deployment job with optional build parameters."
+        }
+      ]
+    },
+    {
+      "capabilityId": "mywork.devopsDescribeJenkinsJob",
+      "title": "Devopsdescribejenkinsjob",
+      "summary": "Read Jenkins job metadata and parameter definitions to prepare buildWithParameters payload.",
+      "userIntents": [
+        "查看 Jenkins Job 参数",
+        "读取可部署参数清单",
+        "describe jenkins job parameters"
+      ],
+      "requiredParams": [],
+      "optionalParams": [
+        {
+          "name": "targetId",
+          "type": "string"
+        },
+        {
+          "name": "sessionTemplateId",
+          "type": "string"
+        },
+        {
+          "name": "baseUrl",
+          "type": "string"
+        },
+        {
+          "name": "jobName",
+          "type": "string"
+        },
+        {
+          "name": "timeoutMs",
+          "type": "number"
+        },
+        {
+          "name": "includeRaw",
+          "type": "boolean"
+        }
+      ],
+      "guardrails": [
+        "优先使用 targetId 绑定的 sessionTemplateId 自动鉴权",
+        "参数清单仅用于构造触发参数，不自动触发构建"
+      ],
+      "mcpCalls": [
+        {
+          "tool": "mywork.devopsDescribeJenkinsJob",
+          "argumentsTemplate": {
+            "targetId": "jenkins_xxx",
+            "jobName": "billing/release",
+            "timeoutMs": 45000
+          },
+          "purpose": "Fetch Jenkins job metadata and parameter definitions."
+        }
+      ]
+    },
+    {
+      "capabilityId": "mywork.devopsGetJenkinsBuild",
+      "title": "Devopsgetjenkinsbuild",
+      "summary": "Query Jenkins build details with selector like lastBuild/lastSuccessfulBuild.",
+      "userIntents": [
+        "Devopsgetjenkinsbuild"
+      ],
+      "requiredParams": [],
+      "optionalParams": [
+        {
+          "name": "targetId",
+          "type": "string"
+        },
+        {
+          "name": "baseUrl",
+          "type": "string"
+        },
+        {
+          "name": "username",
+          "type": "string"
+        },
+        {
+          "name": "token",
+          "type": "string"
+        },
+        {
+          "name": "jobName",
+          "type": "string"
+        },
+        {
+          "name": "buildSelector",
+          "type": "string"
+        },
+        {
+          "name": "timeoutMs",
+          "type": "number"
+        }
+      ],
+      "guardrails": [],
+      "mcpCalls": [
+        {
+          "tool": "mywork.devopsGetJenkinsBuild",
+          "argumentsTemplate": {
+            "targetId": "jenkins_xxx",
+            "jobName": "billing/release",
+            "buildSelector": "lastBuild",
+            "timeoutMs": 45000
+          },
+          "purpose": "Query Jenkins build details with selector like lastBuild/lastSuccessfulBuild."
+        }
+      ]
+    },
+    {
+      "capabilityId": "mywork.devopsImportDevSettings",
+      "title": "Devopsimportdevsettings",
+      "summary": "Import app dev settings (workspace/requirements/Jenkins) into sessionContext DevOps hub.",
+      "userIntents": [
+        "Devopsimportdevsettings"
+      ],
+      "requiredParams": [],
+      "optionalParams": [
+        {
+          "name": "devSettings",
+          "type": "object"
+        },
+        {
+          "name": "workspacePath",
+          "type": "string"
+        },
+        {
+          "name": "devSettingsPath",
+          "type": "string"
+        },
+        {
+          "name": "importGitlabConfig",
+          "type": "boolean"
+        },
+        {
+          "name": "scanWorkspace",
+          "type": "boolean"
+        },
+        {
+          "name": "maxDepth",
+          "type": "number"
+        },
+        {
+          "name": "maxRepos",
+          "type": "number"
+        },
+        {
+          "name": "jenkinsName",
+          "type": "string"
+        },
+        {
+          "name": "sessionTemplateId",
+          "type": "string"
+        },
+        {
+          "name": "defaultJobName",
+          "type": "string"
+        }
+      ],
+      "guardrails": [],
+      "mcpCalls": [
+        {
+          "tool": "mywork.devopsImportDevSettings",
+          "argumentsTemplate": {
+            "importGitlabConfig": true,
+            "scanWorkspace": true,
+            "sessionTemplateId": "default",
+            "maxDepth": 3,
+            "maxRepos": 300
+          },
+          "purpose": "Import app dev settings (workspace/requirements/Jenkins) into sessionContext DevOps hub."
+        }
+      ]
+    }
+  ]
+}

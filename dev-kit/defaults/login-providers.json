@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "mywork.login-providers.v1",
+  "defaultProviderId": "builtin-mywork-sso",
+  "providers": [
+    {
+      "id": "builtin-mywork-sso",
+      "name": "MyWork 默认 SSO",
+      "description": "示例站点配置，适配通用 OAuth 风格的账号密码 + 图形码 + 短信码登录流。",
+      "entryMode": "sso-init",
+      "providerLoginUrlPattern": "sso\\.example\\.com\\/oauth\\/login\\.html",
+      "successUrlPattern": "",
+      "selectors": {
+        "loginReady": "#userName",
+        "username": "#userName",
+        "password": "#password",
+        "captchaImage": "img[src*=\"services/image/verifycode\"]",
+        "captchaInput": "#imageCode",
+        "requestSmsButton": "button.get-code-btn",
+        "smsInput": "#smsCode",
+        "submitButton": "button.login-btn"
+      },
+      "requests": {
+        "smsRequestUrlPattern": "oauth(?!.*login\\.action).*(sms|code|getcode|send|message)",
+        "loginRequestUrlPattern": "\\/oauth\\/login\\.action"
+      },
+      "navigation": {
+        "fallbackMode": "confluence-oauth-init",
+        "authorizeUrlPattern": "oauth\\/authorize"
+      },
+      "tags": [
+        "builtin",
+        "oauth",
+        "captcha",
+        "sms"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "$schema": "../../../src/schemas/plugin-action-map.schema.json",
+  "version": 1,
+  "pluginId": "mywork",
+  "summary": "High-confidence executable actions for visible MyWork browser flows.",
+  "actions": [
+    {
+      "actionId": "open-visible-template-preview",
+      "intentId": "open-visible-window",
+      "title": "Open visible template preview",
+      "summary": "Open a retained visible Chromium window from a saved template.",
+      "skillHints": [
+        "useRory",
+        "rory-mywork"
+      ],
+      "capabilityId": "mywork.previewTemplate",
+      "completionMode": "provider-augment",
+      "when": {
+        "taskKinds": [
+          "open_visible_window"
+        ],
+        "requires": [
+          "templateId"
+        ],
+        "forbids": [
+          "require_saved_session_reuse"
+        ],
+        "notes": [
+          "Prefer this when the user asks to open a visible window.",
+          "Do not fall back to browser.run for login-aware browsing."
+        ]
+      },
+      "confirm": {
+        "required": false,
+        "reason": "Visible preview is the intended MyWork workflow for template-based browsing."
+      },
+      "execute": {
+        "channel": "mcp",
+        "name": "mywork.previewTemplate",
+        "argsTemplate": {
+          "templateId": "{{templateId}}",
+          "profileId": "{{profileId?}}",
+          "targetUrl": "{{targetUrl?}}",
+          "timeoutMs": "{{timeoutMs?}}"
+        },
+        "notes": [
+          "templateId is required.",
+          "Return the previewId and launch lifecycle fields to the caller."
+        ]
+      },
+      "returns": [
+        {
+          "name": "previewId",
+          "required": true,
+          "description": "Retained preview handle used by closeTemplatePreview."
+        },
+        {
+          "name": "launchMode",
+          "required": false,
+          "description": "Actual launch mode used by the runtime."
+        },
+        {
+          "name": "requestedLaunchMode",
+          "required": false,
+          "description": "Requested launch mode before any downgrade."
+        },
+        {
+          "name": "downgraded",
+          "required": false,
+          "description": "Whether the runtime downgraded the requested launch mode."
+        }
+      ],
+      "close": {
+        "channel": "ipc",
+        "plugin": "mywork",
+        "name": "closeTemplatePreview",
+        "argsTemplate": {
+          "previewId": "{{previewId}}"
+        },
+        "notes": [
+          "Use the previewId returned by previewTemplate."
+        ]
+      }
+    },
+    {
+      "actionId": "open-visible-rehydrated-session",
+      "intentId": "reuse-saved-session-visible",
+      "title": "Open visible rehydrated session",
+      "summary": "Open a retained visible browser from saved session state.",
+      "skillHints": [
+        "useRory",
+        "rory-mywork"
+      ],
+      "capabilityId": "mywork.rehydrate",
+      "completionMode": "provider-augment",
+      "when": {
+        "taskKinds": [
+          "reuse_saved_session",
+          "open_visible_rehydrated_session"
+        ],
+        "requires": [
+          "profileId"
+        ],
+        "notes": [
+          "Prefer this when the user explicitly wants saved login state reused.",
+          "Current runtime behavior for a visible retained session uses headless:false plus keepOpen:true."
+        ]
+      },
+      "confirm": {
+        "required": false,
+        "reason": "The user has already asked to reuse a saved visible session."
+      },
+      "execute": {
+        "channel": "mcp",
+        "name": "mywork.rehydrate",
+        "argsTemplate": {
+          "profileId": "{{profileId}}",
+          "templateId": "{{templateId?}}",
+          "targetUrl": "{{targetUrl?}}",
+          "headless": false,
+          "keepOpen": true,
+          "captureScreenshot": false,
+          "verify": "{{verify?}}"
+        },
+        "notes": [
+          "profileId is required.",
+          "keepOpen is a runtime-supported retained-window flag even though it is not yet surfaced in capability-map examples."
+        ]
+      },
+      "returns": [
+        {
+          "name": "runId",
+          "required": true,
+          "description": "Retained run handle used by closeRehydrateRun."
+        },
+        {
+          "name": "launchMode",
+          "required": false,
+          "description": "Actual launch mode used by the runtime."
+        },
+        {
+          "name": "requestedLaunchMode",
+          "required": false,
+          "description": "Requested launch mode before any downgrade."
+        },
+        {
+          "name": "downgraded",
+          "required": false,
+          "description": "Whether the runtime downgraded the requested launch mode."
+        }
+      ],
+      "close": {
+        "channel": "ipc",
+        "plugin": "mywork",
+        "name": "closeRehydrateRun",
+        "argsTemplate": {
+          "runId": "{{runId}}"
+        },
+        "notes": [
+          "Use the runId returned by mywork.rehydrate."
+        ]
+      }
+    }
+  ]
+}

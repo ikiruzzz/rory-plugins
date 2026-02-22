@@ -1,0 +1,22 @@
+# OS and editor files
+.DS_Store
+.idea/
+.vscode/
+
+# Dependencies
+**/node_modules/
+
+# Keep only the public snapshot plugins tracked for now.
+_knowledge-vault-archived/
+knowledge-vault-lite/
+xhs-ops/
+
+# Local runtime data
+**/data/**
+!**/data/
+!**/data/**/
+!**/data/.gitkeep
+!**/data/**/.gitkeep
+
+# Local outputs
+**/*.log

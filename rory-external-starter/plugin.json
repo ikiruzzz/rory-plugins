@@ -1,0 +1,1245 @@
+{
+  "id": "rory-external-starter",
+  "name": "Rory External Starter",
+  "version": "1.7.0",
+  "author": "You",
+  "description": "External plugin starter with UI, IPC and MCP examples",
+  "domain": [
+    "custom",
+    "starter"
+  ],
+  "capabilities": [
+    "rory-external-starter.browser",
+    "rory-external-starter.filesystem",
+    "rory-external-starter.logging",
+    "rory-external-starter.automation",
+    "rory-external-starter.diagnostics"
+  ],
+  "aiIntegration": {
+    "enabled": true,
+    "prompts": {
+      "capabilities": "ai/capabilities.md",
+      "capabilityMap": "ai/capability-map.json"
+    }
+  },
+  "rendererServices": {
+    "consumes": [
+      {
+        "serviceId": "execution-hub.template-task-dialog",
+        "version": "^1.1.0",
+        "optional": true,
+        "reason": "演示外部插件如何把 context bundle 交给 Execution Hub 模板服务，并保留插件自有的打开、拖拽、暂存和预览交互。"
+      }
+    ]
+  },
+  "diagnostics": {
+    "healthCheck": {
+      "tool": "rory-external-starter.healthCheck",
+      "description": "Read-only health probe for the starter plugin runtime and local demo assets."
+    },
+    "debugSnapshot": {
+      "tool": "rory-external-starter.debugSnapshot",
+      "description": "Structured snapshot with starter paths, storage keys, and local MCP tools."
+    },
+    "logging": {
+      "schema": "rory.plugin-log.v1",
+      "recommendedMetaFields": [
+        "requestId",
+        "runId",
+        "phase",
+        "eventType",
+        "code",
+        "durationMs",
+        "details"
+      ]
+    }
+  },
+  "permissions": [
+    {
+      "resource": "filesystem",
+      "actions": [
+        "read",
+        "write",
+        "delete"
+      ],
+      "paths": [
+        "**/*"
+      ]
+    }
+  ],
+  "uiComponents": [
+    {
+      "id": "overview",
+      "type": "page",
+      "component": "ui/DemoPage.js",
+      "title": "Starter Overview",
+      "icon": "DataLine",
+      "route": "/plugins/rory-external-starter/overview",
+      "menu": {
+        "location": "sidebar",
+        "label": "概览",
+        "order": 10
+      }
+    },
+    {
+      "id": "browser",
+      "type": "page",
+      "component": "ui/DemoPage.js",
+      "title": "Starter Browser Demo",
+      "icon": "ChromeFilled",
+      "route": "/plugins/rory-external-starter/browser",
+      "menu": {
+        "location": "sidebar",
+        "label": "浏览器",
+        "order": 20
+      }
+    },
+    {
+      "id": "files",
+      "type": "page",
+      "component": "ui/DemoPage.js",
+      "title": "Starter File Demo",
+      "icon": "Files",
+      "route": "/plugins/rory-external-starter/files",
+      "menu": {
+        "location": "sidebar",
+        "label": "文件",
+        "order": 30
+      }
+    },
+    {
+      "id": "workflow",
+      "type": "page",
+      "component": "ui/DemoPage.js",
+      "title": "Starter Workflow Demo",
+      "icon": "Operation",
+      "route": "/plugins/rory-external-starter/workflow",
+      "menu": {
+        "location": "sidebar",
+        "label": "编排",
+        "order": 40
+      }
+    },
+    {
+      "id": "ai",
+      "type": "page",
+      "component": "ui/DemoPage.js",
+      "title": "Starter AI Demo",
+      "icon": "Cpu",
+      "route": "/plugins/rory-external-starter/ai",
+      "menu": {
+        "location": "sidebar",
+        "label": "AI",
+        "order": 50
+      }
+    },
+    {
+      "id": "execution-hub",
+      "type": "page",
+      "component": "ui/DemoPage.js",
+      "title": "Starter Execution Hub Demo",
+      "icon": "Connection",
+      "route": "/plugins/rory-external-starter/execution-hub",
+      "menu": {
+        "location": "sidebar",
+        "label": "模板服务",
+        "order": 45
+      }
+    },
+    {
+      "id": "settings",
+      "type": "page",
+      "component": "ui/DemoPage.js",
+      "title": "Starter Settings",
+      "icon": "Setting",
+      "route": "/plugins/rory-external-starter/settings",
+      "menu": {
+        "location": "sidebar",
+        "label": "设置",
+        "order": 90
+      }
+    },
+    {
+      "id": "demo",
+      "type": "page",
+      "component": "ui/DemoPage.js",
+      "title": "Rory External Starter",
+      "icon": "DataLine",
+      "route": "/plugins/rory-external-starter/demo"
+    }
+  ],
+  "webui": {
+    "pages": [
+      {
+        "id": "dashboard",
+        "title": "Starter WebUI",
+        "description": "Browser dashboard for Rory External Starter",
+        "entry": "webui/dashboard/index.html"
+      }
+    ]
+  },
+  "scripts": {
+    "entries": [
+      {
+        "id": "tools",
+        "entry": "scripts/tools.js",
+        "runtime": "node",
+        "exports": [
+          "healthCheck",
+          "debugSnapshot",
+          "handle",
+          "openUrl",
+          "openFolder",
+          "createFolder",
+          "emitLogsWithCallback",
+          "automationRecordsDemo"
+        ]
+      },
+      {
+        "id": "persistent-automation-worker",
+        "entry": "scripts/persistent-automation-worker.js",
+        "runtime": "worker",
+        "worker": {
+          "persistent": true,
+          "maxWorkers": 1,
+          "idleTimeoutMs": 0,
+          "executionTimeoutMs": 10000
+        },
+        "exports": [
+          "controlPersistentAutomation"
+        ]
+      }
+    ]
+  },
+  "ipc": {
+    "handlers": [
+      {
+        "name": "openFolder",
+        "description": "Open a local folder by path",
+        "script": "tools",
+        "handler": "openFolder",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path"
+              ],
+              "additionalProperties": false
+            },
+            "template": {
+              "path": "/absolute/folder/path"
+            },
+            "examples": [
+              {
+                "title": "Open existing folder",
+                "input": {
+                  "path": "/absolute/folder/path"
+                },
+                "output": {
+                  "success": true,
+                  "path": "/absolute/folder/path"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean"
+                },
+                "path": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "success"
+              ]
+            }
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        }
+      },
+      {
+        "name": "createFolder",
+        "description": "Create a local folder by path",
+        "script": "tools",
+        "handler": "createFolder",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path"
+              ],
+              "additionalProperties": false
+            },
+            "template": {
+              "path": "/absolute/new-folder"
+            },
+            "examples": [
+              {
+                "title": "Create folder recursively",
+                "input": {
+                  "path": "/absolute/new-folder"
+                },
+                "output": {
+                  "success": true,
+                  "path": "/absolute/new-folder"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean"
+                },
+                "path": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "success"
+              ]
+            }
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        }
+      }
+    ]
+  },
+  "mcp": {
+    "tools": [
+      {
+        "name": "rory-external-starter.echo",
+        "description": "Echo text and list available MCP tools",
+        "script": "tools",
+        "handler": "handle",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string"
+                },
+                "projectPath": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "additionalProperties": false
+            },
+            "template": {
+              "text": "hello",
+              "projectPath": "/absolute/project/path"
+            },
+            "examples": [
+              {
+                "title": "Echo and inspect tools",
+                "input": {
+                  "text": "hello",
+                  "projectPath": "/absolute/project/path"
+                },
+                "output": {
+                  "ok": true,
+                  "echo": "hello"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "echo": {
+                  "type": "string"
+                },
+                "tools": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "gitStatus": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "ok",
+                "echo"
+              ]
+            }
+          },
+          "sideEffects": "read",
+          "riskLevel": "low",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "idempotent": true,
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "rory-external-starter.openUrl",
+        "description": "Open a URL through browser.run",
+        "script": "tools",
+        "handler": "openUrl",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string"
+                },
+                "headless": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "url"
+              ],
+              "additionalProperties": false
+            },
+            "template": {
+              "url": "https://example.com",
+              "headless": true
+            },
+            "examples": [
+              {
+                "title": "Open URL via browser.run",
+                "input": {
+                  "url": "https://example.com",
+                  "headless": true
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean"
+                },
+                "outputs": {
+                  "type": "array"
+                }
+              },
+              "required": [
+                "success"
+              ]
+            }
+          },
+          "sideEffects": "external",
+          "riskLevel": "medium",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "EXECUTION_FAILED",
+          "TIMEOUT"
+        ]
+      },
+      {
+        "name": "rory-external-starter.healthCheck",
+        "description": "Run a read-only health probe for the starter plugin runtime and local demo assets.",
+        "script": "tools",
+        "handler": "healthCheck",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "requestId": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            },
+            "template": {
+              "requestId": "diag-001"
+            },
+            "examples": [
+              {
+                "title": "Run starter health check",
+                "input": {},
+                "output": {
+                  "status": "ok",
+                  "pluginRootExists": true
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string"
+                },
+                "pluginId": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                },
+                "requestId": {
+                  "type": "string"
+                },
+                "pluginRootExists": {
+                  "type": "boolean"
+                },
+                "storageAvailable": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "status",
+                "pluginId",
+                "version",
+                "requestId",
+                "pluginRootExists",
+                "storageAvailable"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "sideEffects": "read",
+          "riskLevel": "low",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          },
+          "constraints": [
+            "Health checks should stay read-only.",
+            "Use requestId to correlate later snapshots or logs."
+          ]
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "rory-external-starter.debugSnapshot",
+        "description": "Capture a structured starter snapshot with local paths, storage keys, and visible starter MCP tools.",
+        "script": "tools",
+        "handler": "debugSnapshot",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "requestId": {
+                  "type": "string"
+                },
+                "includeStorageKeys": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            },
+            "template": {
+              "requestId": "diag-001",
+              "includeStorageKeys": true
+            },
+            "examples": [
+              {
+                "title": "Capture starter snapshot",
+                "input": {
+                  "includeStorageKeys": true
+                },
+                "output": {
+                  "status": "ok",
+                  "snapshot": {}
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string"
+                },
+                "requestId": {
+                  "type": "string"
+                },
+                "snapshot": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "status",
+                "requestId",
+                "snapshot"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "sideEffects": "read",
+          "riskLevel": "low",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          },
+          "constraints": [
+            "Snapshots should stay lightweight and avoid sensitive payloads."
+          ]
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "rory-external-starter.emitLogs",
+        "description": "Emit progress logs and optionally push callbacks to callback.url",
+        "script": "tools",
+        "handler": "emitLogsWithCallback",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "message": {
+                  "type": "string"
+                },
+                "level": {
+                  "type": "string",
+                  "enum": [
+                    "debug",
+                    "info",
+                    "warn",
+                    "error"
+                  ]
+                },
+                "repeat": {
+                  "type": "number"
+                },
+                "intervalMs": {
+                  "type": "number"
+                },
+                "callback": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string"
+                    },
+                    "secret": {
+                      "type": "string"
+                    },
+                    "timeoutMs": {
+                      "type": "number"
+                    },
+                    "retry": {
+                      "type": "object",
+                      "properties": {
+                        "maxAttempts": {
+                          "type": "number"
+                        },
+                        "delayMs": {
+                          "type": "number"
+                        },
+                        "backoff": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "additionalProperties": false
+            },
+            "template": {
+              "message": "deploy started",
+              "level": "info",
+              "repeat": 5,
+              "intervalMs": 300,
+              "callback": {
+                "url": "https://example.com/hooks/rory",
+                "secret": "<optional-hmac-secret>",
+                "timeoutMs": 5000,
+                "retry": {
+                  "maxAttempts": 3,
+                  "delayMs": 300,
+                  "backoff": 2
+                }
+              }
+            },
+            "examples": [
+              {
+                "title": "Local stream only",
+                "input": {
+                  "message": "build logs",
+                  "repeat": 3,
+                  "intervalMs": 100
+                },
+                "output": {
+                  "ok": true,
+                  "streamId": "stream_xxx"
+                }
+              },
+              {
+                "title": "Stream + callback.url",
+                "input": {
+                  "message": "release logs",
+                  "level": "info",
+                  "repeat": 3,
+                  "intervalMs": 100,
+                  "callback": {
+                    "url": "https://example.com/hooks/rory",
+                    "secret": "demo-secret"
+                  }
+                },
+                "output": {
+                  "ok": true,
+                  "callback": {
+                    "attempted": true,
+                    "delivered": true
+                  }
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "streamId": {
+                  "type": "string"
+                },
+                "lines": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "callback": {
+                  "type": "object",
+                  "properties": {
+                    "attempted": {
+                      "type": "boolean"
+                    },
+                    "delivered": {
+                      "type": "boolean"
+                    },
+                    "attempts": {
+                      "type": "number"
+                    },
+                    "lastStatus": {
+                      "type": "number"
+                    }
+                  }
+                }
+              },
+              "required": [
+                "ok",
+                "streamId",
+                "lines"
+              ]
+            }
+          },
+          "sideEffects": "external",
+          "riskLevel": "medium",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": true,
+            "mode": "chunk",
+            "transport": "callback",
+            "ordering": "in_order",
+            "chunkSchema": {
+              "type": "object",
+              "properties": {
+                "event": {
+                  "type": "string"
+                },
+                "seq": {
+                  "type": "number"
+                },
+                "line": {
+                  "type": "string"
+                },
+                "streamId": {
+                  "type": "string"
+                },
+                "timestamp": {
+                  "type": "string"
+                }
+              }
+            },
+            "heartbeatMs": 5000
+          },
+          "callback": {
+            "supported": true,
+            "mode": "stream",
+            "events": [
+              "stream_opened",
+              "stream_chunk",
+              "stream_closed"
+            ],
+            "timeoutMs": 5000,
+            "signature": {
+              "algorithm": "hmac-sha256",
+              "header": "x-rory-signature",
+              "timestampHeader": "x-rory-timestamp"
+            },
+            "retry": {
+              "maxAttempts": 3,
+              "delayMs": 300,
+              "backoff": 2
+            }
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "EXECUTION_FAILED",
+          "TIMEOUT",
+          "CALLBACK_FAILED"
+        ]
+      },
+      {
+        "name": "rory-external-starter.automationRecordsDemo",
+        "description": "Prepare, update, complete or read starter automation record files managed by the plugin runtime",
+        "script": "tools",
+        "handler": "automationRecordsDemo",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "prepare",
+                    "progress",
+                    "complete",
+                    "read"
+                  ]
+                },
+                "jobName": {
+                  "type": "string"
+                },
+                "baseDir": {
+                  "type": "string"
+                },
+                "phase": {
+                  "type": "string"
+                },
+                "percent": {
+                  "type": "number"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "artifactName": {
+                  "type": "string"
+                },
+                "executionHubDraft": {
+                  "type": "object",
+                  "properties": {
+                    "runMode": {
+                      "type": "string",
+                      "enum": [
+                        "once",
+                        "scheduled"
+                      ]
+                    },
+                    "engineId": {
+                      "type": "string"
+                    },
+                    "templateId": {
+                      "type": "string"
+                    },
+                    "templateTitle": {
+                      "type": "string"
+                    },
+                    "prompt": {
+                      "type": "string"
+                    },
+                    "cwd": {
+                      "type": "string"
+                    },
+                    "timeoutSec": {
+                      "type": "number"
+                    },
+                    "scheduleName": {
+                      "type": "string"
+                    },
+                    "scheduleEnabled": {
+                      "type": "boolean"
+                    },
+                    "scheduleIntervalMinutes": {
+                      "type": "number"
+                    },
+                    "retryCount": {
+                      "type": "number"
+                    },
+                    "retryDelaySeconds": {
+                      "type": "number"
+                    },
+                    "args": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "env": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "action"
+              ],
+              "additionalProperties": false
+            },
+            "template": {
+              "action": "prepare",
+              "jobName": "starter-demo",
+              "baseDir": "/absolute/path/to/plugin/data/automation-records/starter-demo",
+              "phase": "analyze",
+              "percent": 30,
+              "message": "collecting context",
+              "artifactName": "summary",
+              "executionHubDraft": {
+                "runMode": "scheduled",
+                "engineId": "codex-cli",
+                "prompt": "Summarize last run",
+                "cwd": "/absolute/path/to/workspace",
+                "timeoutSec": 900,
+                "scheduleName": "Starter · codex summary",
+                "scheduleEnabled": true,
+                "scheduleIntervalMinutes": 60,
+                "retryCount": 0,
+                "retryDelaySeconds": 30,
+                "args": [
+                  "exec",
+                  "--json"
+                ],
+                "env": {
+                  "OPENAI_API_KEY": "***"
+                }
+              }
+            },
+            "examples": [
+              {
+                "title": "Prepare record files for Execution Hub",
+                "input": {
+                  "action": "prepare",
+                  "jobName": "starter-demo"
+                },
+                "output": {
+                  "ok": true,
+                  "action": "prepare",
+                  "recordFiles": {
+                    "mode": "plugin-files"
+                  }
+                }
+              },
+              {
+                "title": "Prepare record files from current Execution Hub draft",
+                "input": {
+                  "action": "prepare",
+                  "jobName": "starter-demo",
+                  "executionHubDraft": {
+                    "runMode": "scheduled",
+                    "engineId": "codex-cli",
+                    "prompt": "Generate daily status report",
+                    "cwd": "/path/to/rory",
+                    "scheduleName": "定时 · Daily status",
+                    "scheduleIntervalMinutes": 60,
+                    "scheduleEnabled": true,
+                    "retryCount": 0,
+                    "retryDelaySeconds": 30,
+                    "args": [
+                      "exec"
+                    ],
+                    "env": {}
+                  }
+                },
+                "output": {
+                  "ok": true,
+                  "action": "prepare",
+                  "bundle": {
+                    "context": {
+                      "requestedExecutionHubDraft": {
+                        "engineId": "codex-cli"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "title": "Append progress and artifact",
+                "input": {
+                  "action": "progress",
+                  "jobName": "starter-demo",
+                  "phase": "draft",
+                  "percent": 45,
+                  "message": "drafting report",
+                  "artifactName": "draft-report"
+                },
+                "output": {
+                  "ok": true,
+                  "action": "progress"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "action": {
+                  "type": "string"
+                },
+                "jobName": {
+                  "type": "string"
+                },
+                "baseDir": {
+                  "type": "string"
+                },
+                "recordFiles": {
+                  "type": "object"
+                },
+                "suggestedExecutionHub": {
+                  "type": "object"
+                },
+                "bundle": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "ok",
+                "action",
+                "recordFiles"
+              ]
+            }
+          },
+          "sideEffects": "write",
+          "riskLevel": "low",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "EXECUTION_FAILED"
+        ]
+      },
+      {
+        "name": "rory-external-starter.persistentAutomation",
+        "description": "Control a persistent worker that writes heartbeat status and progress into starter automation record files",
+        "script": "persistent-automation-worker",
+        "handler": "controlPersistentAutomation",
+        "io": {
+          "input": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "start",
+                    "status",
+                    "stop",
+                    "list"
+                  ]
+                },
+                "jobName": {
+                  "type": "string"
+                },
+                "baseDir": {
+                  "type": "string"
+                },
+                "intervalMs": {
+                  "type": "number"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "action"
+              ],
+              "additionalProperties": false
+            },
+            "template": {
+              "action": "start",
+              "jobName": "starter-persistent",
+              "baseDir": "/absolute/path/to/plugin/data/automation-records/starter-persistent",
+              "intervalMs": 5000,
+              "message": "persistent worker stopped"
+            },
+            "examples": [
+              {
+                "title": "Start persistent heartbeat worker",
+                "input": {
+                  "action": "start",
+                  "jobName": "starter-persistent",
+                  "intervalMs": 5000
+                },
+                "output": {
+                  "ok": true,
+                  "action": "start"
+                }
+              },
+              {
+                "title": "Stop persistent heartbeat worker",
+                "input": {
+                  "action": "stop",
+                  "jobName": "starter-persistent",
+                  "message": "manual stop"
+                },
+                "output": {
+                  "ok": true,
+                  "action": "stop"
+                }
+              }
+            ]
+          },
+          "output": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "action": {
+                  "type": "string"
+                },
+                "alreadyRunning": {
+                  "type": "boolean"
+                },
+                "job": {
+                  "type": "object"
+                },
+                "jobs": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "bundle": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "ok",
+                "action"
+              ]
+            }
+          },
+          "sideEffects": "write",
+          "riskLevel": "low",
+          "requiresConfirmation": false,
+          "auth": {
+            "mode": "none"
+          },
+          "streaming": {
+            "enabled": false
+          },
+          "callback": {
+            "supported": false
+          }
+        },
+        "resultContract": "rory.tool-result.v1",
+        "errorCodes": [
+          "INVALID_ARGUMENT",
+          "EXECUTION_FAILED",
+          "TIMEOUT"
+        ]
+      }
+    ]
+  }
+}

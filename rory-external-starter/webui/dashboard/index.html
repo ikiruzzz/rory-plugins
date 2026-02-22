@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Starter WebUI</title>
+  <style>
+    :root {
+      --bg: #f5f8ff;
+      --text: #0f172a;
+      --muted: #52607a;
+      --card: #ffffff;
+      --line: #dbe5f3;
+      --accent: #0b66ff;
+      --accent-soft: #e7f0ff;
+      --success: #16a34a;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 2% 8%, rgba(140, 204, 255, 0.28), transparent 38%),
+        radial-gradient(circle at 96% 3%, rgba(28, 92, 255, 0.14), transparent 34%),
+        var(--bg);
+      font-family: "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+    }
+    .wrap { max-width: 1080px; margin: 24px auto 48px; padding: 0 16px; }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .title {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: 0.2px;
+    }
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+      margin-bottom: 12px;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    input, textarea, button {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 11px;
+      background: #fff;
+      color: var(--text);
+      font-size: 14px;
+    }
+    input, textarea { min-width: 120px; }
+    textarea {
+      width: 100%;
+      resize: vertical;
+      min-height: 84px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    button {
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-weight: 600;
+    }
+    button:hover { transform: translateY(-1px); }
+    .primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .soft {
+      background: var(--accent-soft);
+      border-color: #c7dcff;
+      color: #124db0;
+    }
+    .muted { color: var(--muted); font-size: 12px; }
+    .section-title { margin: 0 0 10px; font-size: 16px; }
+    .status-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .pill {
+      display: inline-flex;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 12px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+    .pill.ok {
+      border-color: #b7edc7;
+      background: #ebfbf0;
+      color: var(--success);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 900px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .error {
+      color: var(--danger);
+      font-size: 12px;
+      margin-top: 8px;
+      white-space: pre-wrap;
+    }
+    pre {
+      margin: 10px 0 0;
+      background: #0b1220;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 10px;
+      min-height: 96px;
+      overflow: auto;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: #173666;
+      background: #ecf3ff;
+      border: 1px solid #d6e4fb;
+      border-radius: 6px;
+      padding: 1px 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div>
+        <h1 class="title">Rory External Starter</h1>
+        <p class="subtitle">MCP Bridge WebUI demo for plugin tool control.</p>
+      </div>
+      <button id="refreshBtn" class="primary">刷新状态</button>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">连接</h2>
+      <div class="row">
+        <span class="muted">Token</span>
+        <input id="tokenInput" type="password" placeholder="可选：MCP Token" />
+        <button id="saveTokenBtn" class="soft">保存到本地</button>
+        <span class="muted">当前接口：</span>
+        <code>/mcp/call</code>
+      </div>
+      <div class="status-row">
+        <span id="bridgePill" class="pill">Bridge 未检测</span>
+        <span id="toolPill" class="pill">Tools 未检测</span>
+      </div>
+      <div id="errorBox" class="error" style="display:none;"></div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2 class="section-title">echo</h2>
+        <div class="row">
+          <input id="echoInput" type="text" style="flex:1;" placeholder="hello from webui" />
+          <button id="echoBtn" class="primary">调用</button>
+        </div>
+        <pre id="echoOut">No output yet</pre>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">emitLogs</h2>
+        <div class="row">
+          <input id="emitMsgInput" type="text" style="flex:1;" placeholder="starter progress" />
+          <input id="emitRepeatInput" type="number" min="1" max="20" value="3" style="width:96px;" />
+          <button id="emitBtn" class="primary">调用</button>
+        </div>
+        <pre id="emitOut">No output yet</pre>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">openUrl (MCP browser.run)</h2>
+      <div class="row">
+        <input id="urlInput" type="text" style="flex:1;" value="https://example.com" />
+        <button id="openUrlBtn" class="primary">调用</button>
+      </div>
+      <p class="muted">默认 headless=true，由本地 app 进程执行。</p>
+      <pre id="urlOut">No output yet</pre>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var tokenInput = document.getElementById('tokenInput');
+      var saveTokenBtn = document.getElementById('saveTokenBtn');
+      var refreshBtn = document.getElementById('refreshBtn');
+      var bridgePill = document.getElementById('bridgePill');
+      var toolPill = document.getElementById('toolPill');
+      var errorBox = document.getElementById('errorBox');
+
+      var echoInput = document.getElementById('echoInput');
+      var echoBtn = document.getElementById('echoBtn');
+      var echoOut = document.getElementById('echoOut');
+
+      var emitMsgInput = document.getElementById('emitMsgInput');
+      var emitRepeatInput = document.getElementById('emitRepeatInput');
+      var emitBtn = document.getElementById('emitBtn');
+      var emitOut = document.getElementById('emitOut');
+
+      var urlInput = document.getElementById('urlInput');
+      var openUrlBtn = document.getElementById('openUrlBtn');
+      var urlOut = document.getElementById('urlOut');
+
+      var query = new URLSearchParams(window.location.search);
+      var queryToken = query.get('token') || '';
+      var cachedToken = localStorage.getItem('rory.starter.webui.token') || '';
+      tokenInput.value = queryToken || cachedToken;
+
+      function showError(message) {
+        if (!message) {
+          errorBox.style.display = 'none';
+          errorBox.textContent = '';
+          return;
+        }
+        errorBox.style.display = 'block';
+        errorBox.textContent = message;
+      }
+
+      function pretty(value) {
+        try {
+          return JSON.stringify(value, null, 2);
+        } catch {
+          return String(value);
+        }
+      }
+
+      function getHeaders() {
+        var headers = { 'Content-Type': 'application/json' };
+        var token = tokenInput.value.trim();
+        if (token) headers['X-MCP-Token'] = token;
+        return headers;
+      }
+
+      async function callTool(name, args) {
+        var response = await fetch('/mcp/call', {
+          method: 'POST',
+          headers: getHeaders(),
+          body: JSON.stringify({ name: name, arguments: args || {} })
+        });
+        var text = await response.text();
+        var data = {};
+        try { data = text ? JSON.parse(text) : {}; } catch {}
+        if (!response.ok) {
+          throw new Error((data && data.message) ? data.message : ('HTTP ' + response.status));
+        }
+        return data;
+      }
+
+      async function loadStatus() {
+        showError('');
+        try {
+          var infoResp = await fetch('/mcp/info', { headers: getHeaders() });
+          if (!infoResp.ok) throw new Error('Bridge unavailable');
+          bridgePill.className = 'pill ok';
+          bridgePill.textContent = 'Bridge 可用';
+
+          var toolsResp = await fetch('/mcp/tools', { headers: getHeaders() });
+          if (!toolsResp.ok) throw new Error('Tools unavailable');
+          var tools = await toolsResp.json();
+          var names = Array.isArray(tools) ? tools.map(function (item) { return item && item.name; }) : [];
+          var required = [
+            'rory-external-starter.echo',
+            'rory-external-starter.emitLogs',
+            'rory-external-starter.openUrl'
+          ];
+          var missing = required.filter(function (name) { return names.indexOf(name) < 0; });
+          if (missing.length) {
+            toolPill.className = 'pill';
+            toolPill.textContent = '缺少工具: ' + missing.join(', ');
+          } else {
+            toolPill.className = 'pill ok';
+            toolPill.textContent = 'Starter tools 已暴露';
+          }
+        } catch (error) {
+          bridgePill.className = 'pill';
+          bridgePill.textContent = 'Bridge 检测失败';
+          toolPill.className = 'pill';
+          toolPill.textContent = 'Tools 检测失败';
+          showError(error && error.message ? error.message : '状态检测失败');
+        }
+      }
+
+      async function callEcho() {
+        try {
+          var res = await callTool('rory-external-starter.echo', {
+            text: String(echoInput.value || '').trim() || 'hello from webui'
+          });
+          echoOut.textContent = pretty(res);
+        } catch (error) {
+          echoOut.textContent = String(error && error.message ? error.message : error);
+        }
+      }
+
+      async function callEmitLogs() {
+        try {
+          var repeatRaw = Number(emitRepeatInput.value || 1);
+          var repeat = Math.max(1, Math.min(20, Math.floor(repeatRaw)));
+          var res = await callTool('rory-external-starter.emitLogs', {
+            message: String(emitMsgInput.value || '').trim() || 'starter progress',
+            repeat: repeat,
+            intervalMs: 120
+          });
+          emitOut.textContent = pretty(res);
+        } catch (error) {
+          emitOut.textContent = String(error && error.message ? error.message : error);
+        }
+      }
+
+      async function callOpenUrl() {
+        try {
+          var res = await callTool('rory-external-starter.openUrl', {
+            url: String(urlInput.value || '').trim() || 'https://example.com',
+            headless: true
+          });
+          urlOut.textContent = pretty(res);
+        } catch (error) {
+          urlOut.textContent = String(error && error.message ? error.message : error);
+        }
+      }
+
+      saveTokenBtn.addEventListener('click', function () {
+        localStorage.setItem('rory.starter.webui.token', tokenInput.value.trim());
+        showError('');
+      });
+      refreshBtn.addEventListener('click', loadStatus);
+      echoBtn.addEventListener('click', callEcho);
+      emitBtn.addEventListener('click', callEmitLogs);
+      openUrlBtn.addEventListener('click', callOpenUrl);
+
+      loadStatus();
+    })();
+  </script>
+</body>
+</html>

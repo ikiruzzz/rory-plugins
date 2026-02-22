@@ -1,0 +1,132 @@
+{
+  "$schema": "https://rory.local/schemas/plugin-action-map.json",
+  "version": 1,
+  "pluginId": "rory-external-starter",
+  "summary": "Deterministic starter actions for browser, automation, and diagnostics demos.",
+  "actions": [
+    {
+      "actionId": "open-url",
+      "intentId": "starter-open-url",
+      "title": "Open URL",
+      "summary": "Open a page through the starter browser demo.",
+      "capabilityId": "rory-external-starter.browser",
+      "when": {
+        "taskKinds": ["browse", "inspect"],
+        "requires": ["url"],
+        "notes": ["Use only for http/https URLs."]
+      },
+      "confirm": {
+        "required": false,
+        "reason": "This is a one-shot browser.run delegation."
+      },
+      "execute": {
+        "channel": "mcp",
+        "name": "rory-external-starter.openUrl",
+        "argsTemplate": {
+          "url": "{{url}}",
+          "headless": "{{headless:true}}"
+        },
+        "notes": ["The underlying browser.run call closes before returning."]
+      },
+      "returns": [
+        {
+          "name": "success",
+          "required": true,
+          "description": "Whether browser.run completed successfully."
+        }
+      ]
+    },
+    {
+      "actionId": "prepare-automation-records",
+      "intentId": "starter-prepare-automation-records",
+      "title": "Prepare automation records",
+      "summary": "Prepare plugin-owned automation record files for a starter demo workflow.",
+      "capabilityId": "rory-external-starter.automation",
+      "when": {
+        "taskKinds": ["prepare", "automation"],
+        "notes": ["Use before creating an Execution Hub workflow around the starter."]
+      },
+      "confirm": {
+        "required": false,
+        "reason": "This action writes starter-owned local files only."
+      },
+      "execute": {
+        "channel": "mcp",
+        "name": "rory-external-starter.automationRecordsDemo",
+        "argsTemplate": {
+          "action": "prepare",
+          "jobName": "{{jobName:starter-demo}}"
+        },
+        "notes": ["Returns recordFiles plus a suggested Execution Hub payload."]
+      },
+      "returns": [
+        {
+          "name": "recordFiles",
+          "required": true,
+          "description": "Automation record contract owned by the plugin."
+        }
+      ]
+    },
+    {
+      "actionId": "run-health-check",
+      "intentId": "starter-health-check",
+      "title": "Run starter health check",
+      "summary": "Run a read-only health check for the starter plugin.",
+      "capabilityId": "rory-external-starter.diagnostics",
+      "when": {
+        "taskKinds": ["diagnose", "validate"],
+        "notes": ["Use this first when the starter plugin looks unhealthy."]
+      },
+      "confirm": {
+        "required": false,
+        "reason": "Health checks are read-only."
+      },
+      "execute": {
+        "channel": "mcp",
+        "name": "rory-external-starter.healthCheck",
+        "argsTemplate": {
+          "requestId": "{{requestId}}"
+        },
+        "notes": ["Reuse requestId for a follow-up debug snapshot."]
+      },
+      "returns": [
+        {
+          "name": "requestId",
+          "required": true,
+          "description": "Correlation id reused across logs and snapshots."
+        }
+      ]
+    },
+    {
+      "actionId": "capture-debug-snapshot",
+      "intentId": "starter-debug-snapshot",
+      "title": "Capture debug snapshot",
+      "summary": "Capture a structured starter debug snapshot with local tools and paths.",
+      "capabilityId": "rory-external-starter.diagnostics",
+      "when": {
+        "taskKinds": ["diagnose", "inspect"],
+        "notes": ["Use after a failed health check or when you need starter runtime context."]
+      },
+      "confirm": {
+        "required": false,
+        "reason": "Snapshots are read-only."
+      },
+      "execute": {
+        "channel": "mcp",
+        "name": "rory-external-starter.debugSnapshot",
+        "argsTemplate": {
+          "requestId": "{{requestId}}",
+          "includeStorageKeys": true
+        },
+        "notes": ["Snapshot includes starter paths and visible local tools."]
+      },
+      "returns": [
+        {
+          "name": "snapshot",
+          "required": true,
+          "description": "Structured starter snapshot."
+        }
+      ]
+    }
+  ]
+}

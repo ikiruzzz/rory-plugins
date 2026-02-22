@@ -1,0 +1,4 @@
+interface:
+  display_name: "Rory MyWork"
+  short_description: "MyWork session, login, transfer, and DevOps workflows"
+  default_prompt: "Use Rory MyWork workflow guidance after following the canonical useRory platform rules. Prefer saved templateId/profileId/projectId/targetId values, then execute the mapped MyWork MCP or IPC calls."
